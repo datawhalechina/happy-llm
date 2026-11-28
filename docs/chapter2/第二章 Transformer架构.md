@@ -411,7 +411,7 @@ $$
 - 在训练时，Batch Norm 需要保存每个 step 的统计信息（均值和方差）。在测试时，由于变长句子的特性，测试集可能出现比训练集更长的句子，所以对于后面位置的 step，是没有训练的统计量使用的；
 - 应用 Batch Norm，每个 step 都需要去保存和计算 batch 统计量，耗时又耗力
 
-因此，出现了在深度神经网络中更常用、效果更好的层归一化（Layer Norm）。相较于 Batch Norm 在每一层统计所有样本的均值和方差，Layer Norm 在每个样本上计算其所有层的均值和方差，从而使每个样本的分布达到稳定。Layer Norm 的归一化方式其实和 Batch Norm 是完全一样的，只是统计统计量的维度不同。
+Batch Norm 在训练时按特征通道统计 mini-batch 的均值和方差。以 Transformer 的输入形状 `[batch_size, seq_len, hidden_size]` 为例，Layer Norm 独立处理每个样本的每个 token，沿最后一维 `hidden_size` 计算均值和方差。归一化后通常再应用逐特征的可学习缩放和偏置。
 
 基于上述进行归一化的公式，我们可以简单地实现一个 Layer Norm 层：
 
@@ -426,11 +426,11 @@ class LayerNorm(nn.Module):
         self.eps = eps
 	
     def forward(self, x):
-        # 在统计每个样本所有维度的值，求均值和方差
+        # 对每个 token 沿最后一个特征维度计算均值和方差
         mean = x.mean(-1, keepdim=True) # mean: [bsz, max_len, 1]
-        std = x.std(-1, keepdim=True) # std: [bsz, max_len, 1]
+        variance = x.var(-1, keepdim=True, unbiased=False) # variance: [bsz, max_len, 1]
         # 注意这里也在最后一个维度发生了广播
-        return self.a_2 * (x - mean) / (std + self.eps) + self.b_2
+        return self.a_2 * (x - mean) / torch.sqrt(variance + self.eps) + self.b_2
 ```
 注意，在我们上文实现的 Layer Norm 层中，有两个线性矩阵进行映射。
 

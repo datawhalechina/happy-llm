@@ -107,11 +107,11 @@ class LayerNorm(nn.Module):
         self.eps = eps
         
     def forward(self, x):
-        # 在统计每个样本所有维度的值，求均值和方差
+        # 对每个 token 沿最后一个特征维度计算均值和方差
         mean = x.mean(-1, keepdim=True) # mean: [bsz, max_len, 1]
-        std = x.std(-1, keepdim=True) # std: [bsz, max_len, 1]
+        variance = x.var(-1, keepdim=True, unbiased=False) # variance: [bsz, max_len, 1]
         # 注意这里也在最后一个维度发生了广播
-        return self.a_2 * (x - mean) / (std + self.eps) + self.b_2
+        return self.a_2 * (x - mean) / torch.sqrt(variance + self.eps) + self.b_2
 
 class MLP(nn.Module):
     '''前馈神经网络'''
