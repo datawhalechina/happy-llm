@@ -704,8 +704,8 @@ class Transformer(PreTrainedModel):
             idx: 输入序列张量，形状为 (batch_size, seq_len)
             stop_id: 停止生成的token ID
             max_new_tokens: 最大生成token数量
-            temperature: 温度参数，控制随机性，越高越随机
-            top_k: 只考虑概率最高的k个token，None表示不考虑
+            temperature: 随机采样和束搜索使用的温度
+            top_k: 随机采样和束搜索只考虑概率最高的 k 个 token，None 表示不限制
             do_sample: 是否使用随机采样，False时使用确定性解码
             num_beams: 束搜索的束宽度，1表示不使用束搜索
 
@@ -746,12 +746,7 @@ class Transformer(PreTrainedModel):
             if do_sample:
                 idx_next = self._random_sample(logits, temperature, top_k)
             else:
-                # 当temperature=0时使用贪婪解码
-                if temperature < 0.1:
-                    idx_next = self._greedy_decode(logits)
-                else:
-                    # 低温度下的随机采样（接近贪婪）
-                    idx_next = self._random_sample(logits, temperature, top_k)
+                idx_next = self._greedy_decode(logits)
 
             prev_finished = finished.clone()
             if stop_id is not None:
