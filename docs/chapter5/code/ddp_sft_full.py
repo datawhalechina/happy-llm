@@ -222,8 +222,8 @@ if __name__ == "__main__":
         num_workers=args.num_workers
     )
 
-    # 缩放器和优化器
-    scaler = torch.cuda.amp.GradScaler(enabled=(args.dtype in ['float16', 'bfloat16']))
+    # 缩放器和优化器（只有 float16 需要梯度缩放，bfloat16 不需要）
+    scaler = torch.cuda.amp.GradScaler(enabled=(args.dtype == 'float16'))
     optimizer = optim.AdamW(model.parameters(), lr=args.learning_rate)
 
     # 开始训练
