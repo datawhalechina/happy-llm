@@ -46,6 +46,10 @@ class VectorStore:
         return BaseEmbeddings.cosine_similarity(vector1, vector2)
 
     def query(self, query: str, EmbeddingModel: BaseEmbeddings, k: int = 1) -> List[str]:
+        if k < 0:
+            raise ValueError("k must be non-negative")
+        if k == 0:
+            return []
         query_vector = EmbeddingModel.get_embedding(query)
         result = np.array([self.get_similarity(query_vector, vector)
                           for vector in self.vectors])
