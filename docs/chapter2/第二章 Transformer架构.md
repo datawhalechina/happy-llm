@@ -161,7 +161,11 @@ def attention(query, key, value, dropout=None):
 
 ```python
 # attention 为上文定义的注意力计算函数
-attention(x, x, x)
+# q = W_q(x)
+# k = W_k(x)
+# v = W_v(x)
+
+attention(q, k, v)
 ```
 
 ### 2.1.5 掩码自注意力
