@@ -30,9 +30,13 @@ class MultiHeadAttention(nn.Module):
         self.head_dim = args.dim // args.n_heads
         self.n_heads = args.n_heads
 
-        # Wq, Wk, Wv 参数矩阵，每个参数矩阵为 n_embd x dim
-        # 这里通过三个组合矩阵来代替了n个参数矩阵的组合，其逻辑在于矩阵内积再拼接其实等同于拼接矩阵再内积，
-        # 不理解的读者可以自行模拟一下，每一个线性层其实相当于n个参数矩阵的拼接
+        # Wq、Wk、Wv 的权重矩阵形状均为 n_embd x dim。
+        # 多头注意力本可以为每个头分别定义 n_embd x head_dim 的权重矩阵，
+        # 再把各头输出拼接；但由矩阵乘法的分配律：
+        #   [xW_1, xW_2, ..., xW_h] = x[W_1 | W_2 | ... | W_h]
+        # 因此可以把 h 个头的权重横向拼成一个 n_embd x dim 的大矩阵，
+        # 只做一次线性变换，再 reshape 成 h 个头。
+        # 所以这里的每个 Linear 等价于 h 个小权重矩阵的横向拼接。
         self.wq = nn.Linear(args.n_embd, self.n_heads * self.head_dim, bias=False)
         self.wk = nn.Linear(args.n_embd, self.n_heads * self.head_dim, bias=False)
         self.wv = nn.Linear(args.n_embd, self.n_heads * self.head_dim, bias=False)
