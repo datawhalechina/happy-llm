@@ -87,10 +87,19 @@ $$
 
 根据词向量的定义，语义相似的两个词对应的词向量的点积应该大于0，而语义不相似的词向量点积应该小于0。
 
-那么，我们就可以用点积来计算词之间的相似度。假设我们的 Query 为“fruit”，对应的词向量为 $q$ ；我们的 Key 对应的词向量为 $k = [v_{apple} v_{banana} v_{chair}]$ ,则我们可以计算 Query 和每一个键的相似程度：
+假设查询词“fruit”对应行向量 $q$，三个键“apple”“banana”“chair”分别对应行向量 $k_{\text{apple}}$、$k_{\text{banana}}$、$k_{\text{chair}}$。每个向量都有 $d_k$ 个分量。把三个键向量按行堆叠成矩阵 $K$，再将 $q$ 与 $K$ 的转置相乘，就能一次算出三个点积。
 
 $$
-x = qK^T
+K = \begin{bmatrix}
+k_{\text{apple}} \\
+k_{\text{banana}} \\
+k_{\text{chair}}
+\end{bmatrix} \in \mathbb{R}^{3\times d_k},
+\qquad
+x = qK^T =
+\begin{bmatrix}
+q k_{\text{apple}}^T & q k_{\text{banana}}^T & q k_{\text{chair}}^T
+\end{bmatrix}
 $$
 
 此处的 K 即为将所有 Key 对应的词向量堆叠形成的矩阵。基于矩阵乘法的定义，x 即为 q 与每一个 k 值的点积。现在我们得到的 x 即反映了 Query 和每一个 Key 的相似程度，我们再通过一个 Softmax 层将其转化为和为 1 的权重：
