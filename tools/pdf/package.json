@@ -1,0 +1,12 @@
+{
+  "name": "happy-llm-pdf",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "dependencies": {
+    "katex": "0.18.1",
+    "markdown-it": "15.0.2",
+    "playwright": "1.61.0"
+  }
+}

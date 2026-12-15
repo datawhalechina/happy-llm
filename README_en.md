@@ -89,7 +89,8 @@
 
 &emsp;&emsp;***This Happy-LLM PDF tutorial is completely open source and free. To prevent various marketing accounts from adding watermarks and selling to LLM beginners, we have pre-added Datawhale open source logo watermarks that do not affect reading in the PDF files. Please understand~***
 
-> *Happy-LLM PDF : https://github.com/datawhalechina/happy-llm/releases/tag/PDF*  
+> [Download Happy-LLM (PDF, 2026-12-15)](https://github.com/datawhalechina/happy-llm/releases/download/v1.0.2/Happy-LLM-20261215.pdf)
+>
 > *Happy-LLM PDF Domestic Download: https://www.datawhale.cn/learn/summary/179*
 
 ## 💡 How to Learn
