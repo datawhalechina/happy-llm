@@ -247,10 +247,25 @@ $$
 因此可以把每个头的权重横向拼成一个 $n_{embd}\times d_{model}$ 的大矩阵，只做一次线性变换，再按头数 reshape。具体实现可以参考下列代码：
 
 ```python
-import torch.nn as nn
 import torch
+import math
+from torch import nn
+from dataclasses import dataclass
+import torch.nn.functional as F
 
-'''多头自注意力计算模块'''
+@dataclass
+class ModelArgs:
+    n_embd: int # 嵌入维度
+    n_heads: int # 头数
+    dim: int # 模型维度
+    dropout: float
+    max_seq_len: int
+    vocab_size: int
+    block_size: int
+    n_layer: int
+    bos_token_id: int = 0  # 与词表中的起始符对应
+
+
 class MultiHeadAttention(nn.Module):
 
     def __init__(self, args: ModelArgs, is_causal=False):
@@ -291,43 +306,46 @@ class MultiHeadAttention(nn.Module):
 
     def forward(self, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor):
 
-        # 获取批次大小和序列长度，[batch_size, seq_len, dim]
-        bsz, seqlen, _ = q.shape
+        # 交叉注意力中，Q 来自 Decoder，K 和 V 来自 Encoder，长度可以不同。
+        bsz, q_len, _ = q.shape
+        kv_len = k.size(1)
+        if k.size(0) != bsz or v.shape[:2] != k.shape[:2]:
+            raise ValueError("Q、K、V 的批次大小须一致，K 和 V 的序列长度须相同")
 
-        # 计算查询（Q）、键（K）、值（V）,输入通过参数矩阵层，维度为 (B, T, n_embed) x (n_embed, dim) -> (B, T, dim)
+        # 投影保留各自的序列长度 T，Q 的 T 为 q_len，K、V 的 T 为 kv_len。
         xq, xk, xv = self.wq(q), self.wk(k), self.wv(v)
 
         # 将 Q、K、V 拆分成多头，维度为 (B, T, n_head, dim // n_head)，然后交换维度，变成 (B, n_head, T, dim // n_head)
         # 因为在注意力计算中我们是取了后两个维度参与计算
         # 为什么要先按B*T*n_head*C//n_head展开再互换1、2维度而不是直接按注意力输入展开，是因为view的展开方式是直接把输入全部排开，
         # 然后按要求构造，可以发现只有上述操作能够实现我们将每个头对应部分取出来的目标
-        xq = xq.view(bsz, seqlen, self.n_heads, self.head_dim)
-        xk = xk.view(bsz, seqlen, self.n_heads, self.head_dim)
-        xv = xv.view(bsz, seqlen, self.n_heads, self.head_dim)
+        xq = xq.view(bsz, q_len, self.n_heads, self.head_dim)
+        xk = xk.view(bsz, kv_len, self.n_heads, self.head_dim)
+        xv = xv.view(bsz, kv_len, self.n_heads, self.head_dim)
         xq = xq.transpose(1, 2)
         xk = xk.transpose(1, 2)
         xv = xv.transpose(1, 2)
 
         # 注意力计算
-        # 计算 QK^T / sqrt(d_k)，维度为 (B, nh, T, hs) x (B, nh, hs, T) -> (B, nh, T, T)
+        # 每个查询位置都对所有键计算分数，得到 (B, nh, q_len, kv_len)。
         scores = torch.matmul(xq, xk.transpose(2, 3)) / math.sqrt(self.head_dim)
         # 掩码自注意力必须有注意力掩码
         if self.is_causal:
             assert hasattr(self, 'mask')
             # 这里截取到序列长度，因为有些序列可能比 max_seq_len 短
-            scores = scores + self.mask[:, :, :seqlen, :seqlen]
-        # 计算 softmax，维度为 (B, nh, T, T)
+            scores = scores + self.mask[:, :, :q_len, :kv_len]
+        # 沿键所在的最后一维计算 softmax
         scores = F.softmax(scores.float(), dim=-1).type_as(xq)
         # 做 Dropout
         scores = self.attn_dropout(scores)
-        # V * Score，维度为(B, nh, T, T) x (B, nh, T, hs) -> (B, nh, T, hs)
+        # 用注意力权重对 V 加权求和，得到 (B, nh, q_len, hs)。
         output = torch.matmul(scores, xv)
 
         # 恢复时间维度并合并头。
-        # 将多头的结果拼接起来, 先交换维度为 (B, T, n_head, dim // n_head)，再拼接成 (B, T, n_head * dim // n_head)
+        # 将多头的结果拼接成 (B, q_len, dim)，保留查询序列的长度。
         # contiguous 函数用于重新开辟一块新内存存储，因为Pytorch设置先transpose再view会报错，
         # 因为view直接基于底层存储得到，然而transpose并不会改变底层存储，因此需要额外存储
-        output = output.transpose(1, 2).contiguous().view(bsz, seqlen, -1)
+        output = output.transpose(1, 2).contiguous().view(bsz, q_len, -1)
 
         # 最终投影回残差流。
         output = self.wo(output)
@@ -476,7 +494,7 @@ out = h + self.feed_forward.forward(self.fnn_norm(h))
 
 ```python
 class EncoderLayer(nn.Module):
-  '''Encoder层'''
+    '''Encoder层'''
     def __init__(self, args):
         super().__init__()
         # 一个 Layer 中有两个 LayerNorm，分别在 Attention 之前和 MLP 之前
@@ -518,11 +536,11 @@ class Encoder(nn.Module):
 
 ### 2.2.6 Decoder
 
-类似的，我们也可以先搭建 Decoder Layer，再将 N 个 Decoder Layer 组装为 Decoder。但是和 Encoder Layer 不同的是，Decoder Layer 由两个注意力层和一个前馈神经网络组成。第一个注意力层是一个掩码自注意力层，即使用 Mask 的注意力计算，保证每一个 token 只能使用该 token 之前的注意力分数；第二个注意力层是一个多头注意力层，该层将使用第一个注意力层的输出作为 query，使用 Encoder 的输出作为 key 和 value，来计算注意力分数。最后，再经过前馈神经网络：
+类似的，我们也可以先搭建 Decoder Layer，再将 N 个 Decoder Layer 组装为 Decoder。但是和 Encoder Layer 不同的是，Decoder Layer 由两个注意力层和一个前馈神经网络组成。第一个注意力层是一个掩码自注意力层，即使用 Mask 的注意力计算，让每个位置只能看到该位置及之前的输入。第二个注意力层是交叉注意力层，使用 Decoder 的隐状态作为 query，使用 Encoder 的输出作为 key 和 value。假设源序列长度为 $S$，Decoder 输入长度为 $T$，每个头的注意力权重矩阵就有 $T$ 行、$S$ 列。每一行表示一个目标位置对各源位置分配的权重，所以两边的长度可以不同。最后，再经过前馈神经网络：
 
 ```python
 class DecoderLayer(nn.Module):
-  '''解码层'''
+    '''解码层'''
     def __init__(self, args):
         super().__init__()
         # 一个 Layer 中有三个 LayerNorm，分别在 Mask Attention 之前、Self Attention 之前和 MLP 之前
@@ -807,13 +825,22 @@ class PositionalEncoding(nn.Module):
   <p>图2.8 Pre-Norm Transformer 模型结构（⊕ 表示残差相加）</p>
 </div>
 
-以图2.8的 Pre-Norm 结构为例，经过 tokenizer 映射后的输出先经过 Embedding 层和 Positional Embedding 层编码，然后进入上一节讲过的 N 个 Encoder 和 N 个 Decoder（在 Transformer 原模型中，N 取为6），最后经过一个线性层和一个 Softmax 层就得到了最终输出。
+用一个英译中任务来理解图2.8，假设要把 “Thank you very much” 翻译成“非常感谢你”。Encoder 读入完整的英文源序列。Decoder 通过交叉注意力读取 Encoder 的输出，同时根据已经读到的中文前缀预测下一个词。
+
+训练时，我们把目标序列右移一位作为 Decoder 的输入，这就是图中的 Outputs (shifted right)。用 `<bos>` 表示起始符，`<eos>` 表示结束符，四个预测位置的对应关系如下。
+
+| 位置 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| Decoder 输入 | `<bos>` | 非常 | 感谢 | 你 |
+| 预测标签 | 非常 | 感谢 | 你 | `<eos>` |
+
+例如，第 2 个位置应该预测“感谢”。由于因果掩码的限制，这个位置只能看到 `<bos>` 和“非常”。右移和掩码配合使用，就能在一次前向计算中同时训练这四个位置。
 
 基于之前所实现过的组件，我们实现完整的 Transformer 模型：
 
 ```python
 class Transformer(nn.Module):
-   '''整体模型'''
+    '''整体模型'''
     def __init__(self, args):
         super().__init__()
         # 必须输入词表大小和 block size
@@ -855,53 +882,78 @@ class Transformer(nn.Module):
         elif isinstance(module, nn.Embedding):
             torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
     
-    '''前向计算函数'''
-    def forward(self, idx, targets=None):
-        # 输入为 idx，维度为 (batch size, sequence length)；targets 为目标序列，用于计算 loss
-        device = idx.device
-        b, t = idx.size()
-        assert t <= self.args.block_size, f"不能计算该序列，该序列长度为 {t}, 最大序列长度只有 {self.args.block_size}"
-
-        # 通过 self.transformer
-        # 首先将输入 idx 通过 Embedding 层，得到维度为 (batch size, sequence length, n_embd)
-        print("idx",idx.size())
-        # 通过 Embedding 层
-        tok_emb = self.transformer.wte(idx)
-        print("tok_emb",tok_emb.size())
-        # 然后通过位置编码
-        pos_emb = self.transformer.wpe(tok_emb) 
+    def _embed(self, ids):
         # 对词嵌入与位置编码相加后的结果应用 Dropout
-        x = self.transformer.drop(pos_emb)
-        # 然后通过 Encoder
-        print("x after wpe:",x.size())
-        enc_out = self.transformer.encoder(x)
-        print("enc_out:",enc_out.size())
-        # 再通过 Decoder
-        x = self.transformer.decoder(x, enc_out)
-        print("x after decoder:",x.size())
+        return self.transformer.drop(self.transformer.wpe(self.transformer.wte(ids)))
+
+    def forward(self, idx, targets=None, *, decoder_input_ids=None):
+        """idx 是源序列，targets 是预测标签，decoder_input_ids 是目标前缀。"""
+        if idx.ndim != 2 or not 0 < idx.size(1) <= self.args.block_size:
+            raise ValueError("源序列形状应为 (B, S)，且 1 <= S <= block_size")
+        if targets is not None and (targets.ndim != 2 or targets.size(0) != idx.size(0)):
+            raise ValueError("targets 应为与源序列批次大小相同的二维张量")
+
+        if decoder_input_ids is None:
+            # 推理从起始符开始。训练时将标签右移一位，避免模型看到要预测的词。
+            bos = idx.new_full((idx.size(0), 1), self.args.bos_token_id)
+            decoder_input_ids = bos
+            if targets is not None:
+                # -1 只用于忽略损失，不能作为词表索引。
+                prefix = targets[:, :-1]
+                prefix = prefix.masked_fill(prefix == -1, self.args.bos_token_id)
+                decoder_input_ids = torch.cat([bos, prefix], dim=1)
+
+        if decoder_input_ids.ndim != 2 or decoder_input_ids.size(0) != idx.size(0):
+            raise ValueError("Decoder 输入应为与源序列批次大小相同的二维张量")
+        if not 0 < decoder_input_ids.size(1) <= min(self.args.block_size, self.args.max_seq_len):
+            raise ValueError("Decoder 输入不能为空，且不能超过位置编码或因果掩码的长度")
+        if targets is not None and targets.shape != decoder_input_ids.shape:
+            raise ValueError("targets 与 Decoder 输入必须逐位置对齐")
+
+        # 两个序列共享嵌入层，各自从位置 0 开始编码。
+        enc_out = self.transformer.encoder(self._embed(idx))
+        x = self.transformer.decoder(self._embed(decoder_input_ids), enc_out)
 
         if targets is not None:
             # 训练阶段，如果我们给了 targets，就计算 loss
-            # 先通过最后的 Linear 层，得到维度为 (batch size, sequence length, vocab size)
+            # 每个 Decoder 位置预测一个词，输出形状为 (B, T, vocab_size)
             logits = self.lm_head(x)
             # 再跟 targets 计算交叉熵
-            loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1), ignore_index=-1)
+            loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), targets.reshape(-1), ignore_index=-1)
         else:
             # 推理阶段，我们只需要 logits，loss 为 None
             # 取 -1 是只取序列中的最后一个作为输出
-            logits = self.lm_head(x[:, [-1], :]) # note: using list [-1] to preserve the time dim
+            logits = self.lm_head(x[:, [-1], :])  # note: using list [-1] to preserve the time dim
             loss = None
 
         return logits, loss
 ```
 
-注意，上述代码除去搭建了整个 Transformer 结构外，我们还额外实现了三个函数：
+这里的 `get_num_params` 用于统计参数量，`_init_weights` 用于初始化权重。Encoder 和 Decoder 共用词表，分别调用 `_embed` 加入各自的位置编码。下面用一个小词表运行前面的翻译示例。配套的 [transformer.py](./code/transformer.py) 只需安装 PyTorch 即可离线运行。
 
-- get_num_params：用于统计模型的参数量
-- _init_weights：用于对模型所有参数进行随机初始化
-- forward：前向计算函数
+```python
+# 用一个小词表演示英译中的输入和输出，无需下载分词器或补齐长度。
+vocab = ["<bos>", "<eos>", "Thank", "you", "very", "much", "非常", "感谢", "你"]
+args = ModelArgs(n_embd=16, n_heads=2, dim=16, dropout=0.1, max_seq_len=8,
+                 vocab_size=len(vocab), block_size=8, n_layer=2, bos_token_id=0)
+model = Transformer(args)
+src = torch.tensor([[2, 3, 4, 5, 1]])   # Thank you very much <eos>
+tgt = torch.tensor([[0, 6, 7, 8, 1]])   # <bos> 非常 感谢 你 <eos>
+decoder_input_ids = tgt[:, :-1]
+targets = tgt[:, 1:]
+logits, loss = model(src, targets, decoder_input_ids=decoder_input_ids)
+print("训练时各位置的 logits 形状", logits.shape, "交叉熵", loss.item())
 
-另外，在前向计算函数中，我们对模型使用 pytorch 的交叉熵函数来计算损失，对于不同的损失函数，读者可以查阅 Pytorch 的官方文档，此处就不再赘述了。
+# 模型尚未训练，这里只演示给定前缀后如何预测下一个词。
+model.eval()
+with torch.no_grad():
+    next_logits, _ = model(src, decoder_input_ids=tgt[:, :2])  # <bos> 非常
+    print("下一词的 logits 形状", next_logits.shape)
+```
+
+源序列有 5 个 token，Decoder 输入有 4 个 token，词表大小为 9。因此训练时的 logits 形状为 `(1, 4, 9)`。每个位置的 logits 都与对应的标签计算交叉熵。也可以直接调用 `model(src, targets)`，模型会在标签前加上 `bos_token_id` 并去掉最后一个标签，得到同样的 Decoder 输入。若标签中的 `-1` 表示忽略损失，自动右移时会用起始符替代它。若要保留这些位置的原词作为上下文，请显式传入 `decoder_input_ids`。
+
+推理时，`model(src)` 从起始符开始预测第一个词。把已经生成的前缀通过 `decoder_input_ids` 传入，就可以继续预测下一个词。此时只返回最后一个位置的 logits，形状为 `(1, 1, 9)`，损失为 `None`。示例使用随机初始化的权重，只演示计算过程。
 
 经过上述步骤，我们就可以从零“手搓”一个完整的、可计算的 Transformer 模型。限于本书主要聚焦在 LLM，在本章，我们就不再详细讲述如何训练 Transformer 模型了；在后文中，我们将类似地从零“手搓”一个 LLaMA 模型，并手把手带大家训练一个属于自己的 Tiny LLaMA。
 

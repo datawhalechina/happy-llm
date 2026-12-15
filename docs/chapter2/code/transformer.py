@@ -2,7 +2,6 @@ import torch
 import math
 from torch import nn
 from dataclasses import dataclass
-from transformers import BertTokenizer
 import torch.nn.functional as F
 
 @dataclass
@@ -15,8 +14,7 @@ class ModelArgs:
     vocab_size: int
     block_size: int
     n_layer: int
-
-    
+    bos_token_id: int = 0  # 与词表中的起始符对应
 
 class MultiHeadAttention(nn.Module):
 
@@ -58,43 +56,46 @@ class MultiHeadAttention(nn.Module):
 
     def forward(self, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor):
 
-        # 获取批次大小和序列长度，[batch_size, seq_len, dim]
-        bsz, seqlen, _ = q.shape
+        # 交叉注意力中，Q 来自 Decoder，K 和 V 来自 Encoder，长度可以不同。
+        bsz, q_len, _ = q.shape
+        kv_len = k.size(1)
+        if k.size(0) != bsz or v.shape[:2] != k.shape[:2]:
+            raise ValueError("Q、K、V 的批次大小须一致，K 和 V 的序列长度须相同")
 
-        # 计算查询（Q）、键（K）、值（V）,输入通过参数矩阵层，维度为 (B, T, n_embed) x (n_embed, dim) -> (B, T, dim)
+        # 投影保留各自的序列长度 T，Q 的 T 为 q_len，K、V 的 T 为 kv_len。
         xq, xk, xv = self.wq(q), self.wk(k), self.wv(v)
 
         # 将 Q、K、V 拆分成多头，维度为 (B, T, n_head, dim // n_head)，然后交换维度，变成 (B, n_head, T, dim // n_head)
         # 因为在注意力计算中我们是取了后两个维度参与计算
         # 为什么要先按B*T*n_head*C//n_head展开再互换1、2维度而不是直接按注意力输入展开，是因为view的展开方式是直接把输入全部排开，
         # 然后按要求构造，可以发现只有上述操作能够实现我们将每个头对应部分取出来的目标
-        xq = xq.view(bsz, seqlen, self.n_heads, self.head_dim)
-        xk = xk.view(bsz, seqlen, self.n_heads, self.head_dim)
-        xv = xv.view(bsz, seqlen, self.n_heads, self.head_dim)
+        xq = xq.view(bsz, q_len, self.n_heads, self.head_dim)
+        xk = xk.view(bsz, kv_len, self.n_heads, self.head_dim)
+        xv = xv.view(bsz, kv_len, self.n_heads, self.head_dim)
         xq = xq.transpose(1, 2)
         xk = xk.transpose(1, 2)
         xv = xv.transpose(1, 2)
 
         # 注意力计算
-        # 计算 QK^T / sqrt(d_k)，维度为 (B, nh, T, hs) x (B, nh, hs, T) -> (B, nh, T, T)
+        # 每个查询位置都对所有键计算分数，得到 (B, nh, q_len, kv_len)。
         scores = torch.matmul(xq, xk.transpose(2, 3)) / math.sqrt(self.head_dim)
         # 掩码自注意力必须有注意力掩码
         if self.is_causal:
             assert hasattr(self, 'mask')
             # 这里截取到序列长度，因为有些序列可能比 max_seq_len 短
-            scores = scores + self.mask[:, :, :seqlen, :seqlen]
-        # 计算 softmax，维度为 (B, nh, T, T)
+            scores = scores + self.mask[:, :, :q_len, :kv_len]
+        # 沿键所在的最后一维计算 softmax
         scores = F.softmax(scores.float(), dim=-1).type_as(xq)
         # 做 Dropout
         scores = self.attn_dropout(scores)
-        # V * Score，维度为(B, nh, T, T) x (B, nh, T, hs) -> (B, nh, T, hs)
+        # 用注意力权重对 V 加权求和，得到 (B, nh, q_len, hs)。
         output = torch.matmul(scores, xv)
 
         # 恢复时间维度并合并头。
-        # 将多头的结果拼接起来, 先交换维度为 (B, T, n_head, dim // n_head)，再拼接成 (B, T, n_head * dim // n_head)
+        # 将多头的结果拼接成 (B, q_len, dim)，保留查询序列的长度。
         # contiguous 函数用于重新开辟一块新内存存储，因为Pytorch设置先transpose再view会报错，
         # 因为view直接基于底层存储得到，然而transpose并不会改变底层存储，因此需要额外存储
-        output = output.transpose(1, 2).contiguous().view(bsz, seqlen, -1)
+        output = output.transpose(1, 2).contiguous().view(bsz, q_len, -1)
 
         # 最终投影回残差流。
         output = self.wo(output)
@@ -280,38 +281,44 @@ class Transformer(nn.Module):
         elif isinstance(module, nn.Embedding):
             torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
 
-    '''前向计算函数'''
-
-    def forward(self, idx, targets=None):
-        # 输入为 idx，维度为 (batch size, sequence length)；targets 为目标序列，用于计算 loss
-        device = idx.device
-        b, t = idx.size()
-        assert t <= self.args.block_size, f"不能计算该序列，该序列长度为 {t}, 最大序列长度只有 {self.args.block_size}"
-
-        # 通过 self.transformer
-        # 首先将输入 idx 通过 Embedding 层，得到维度为 (batch size, sequence length, n_embd)
-        print("idx", idx.size())
-        # 通过 Embedding 层
-        tok_emb = self.transformer.wte(idx)
-        print("tok_emb", tok_emb.size())
-        # 然后通过位置编码
-        pos_emb = self.transformer.wpe(tok_emb)
+    def _embed(self, ids):
         # 对词嵌入与位置编码相加后的结果应用 Dropout
-        x = self.transformer.drop(pos_emb)
-        # 然后通过 Encoder
-        print("x after wpe:", x.size())
-        enc_out = self.transformer.encoder(x)
-        print("enc_out:", enc_out.size())
-        # 再通过 Decoder
-        x = self.transformer.decoder(x, enc_out)
-        print("x after decoder:", x.size())
+        return self.transformer.drop(self.transformer.wpe(self.transformer.wte(ids)))
+
+    def forward(self, idx, targets=None, *, decoder_input_ids=None):
+        """idx 是源序列，targets 是预测标签，decoder_input_ids 是目标前缀。"""
+        if idx.ndim != 2 or not 0 < idx.size(1) <= self.args.block_size:
+            raise ValueError("源序列形状应为 (B, S)，且 1 <= S <= block_size")
+        if targets is not None and (targets.ndim != 2 or targets.size(0) != idx.size(0)):
+            raise ValueError("targets 应为与源序列批次大小相同的二维张量")
+
+        if decoder_input_ids is None:
+            # 推理从起始符开始。训练时将标签右移一位，避免模型看到要预测的词。
+            bos = idx.new_full((idx.size(0), 1), self.args.bos_token_id)
+            decoder_input_ids = bos
+            if targets is not None:
+                # -1 只用于忽略损失，不能作为词表索引。
+                prefix = targets[:, :-1]
+                prefix = prefix.masked_fill(prefix == -1, self.args.bos_token_id)
+                decoder_input_ids = torch.cat([bos, prefix], dim=1)
+
+        if decoder_input_ids.ndim != 2 or decoder_input_ids.size(0) != idx.size(0):
+            raise ValueError("Decoder 输入应为与源序列批次大小相同的二维张量")
+        if not 0 < decoder_input_ids.size(1) <= min(self.args.block_size, self.args.max_seq_len):
+            raise ValueError("Decoder 输入不能为空，且不能超过位置编码或因果掩码的长度")
+        if targets is not None and targets.shape != decoder_input_ids.shape:
+            raise ValueError("targets 与 Decoder 输入必须逐位置对齐")
+
+        # 两个序列共享嵌入层，各自从位置 0 开始编码。
+        enc_out = self.transformer.encoder(self._embed(idx))
+        x = self.transformer.decoder(self._embed(decoder_input_ids), enc_out)
 
         if targets is not None:
             # 训练阶段，如果我们给了 targets，就计算 loss
-            # 先通过最后的 Linear 层，得到维度为 (batch size, sequence length, vocab size)
+            # 每个 Decoder 位置预测一个词，输出形状为 (B, T, vocab_size)
             logits = self.lm_head(x)
             # 再跟 targets 计算交叉熵
-            loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1), ignore_index=-1)
+            loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), targets.reshape(-1), ignore_index=-1)
         else:
             # 推理阶段，我们只需要 logits，loss 为 None
             # 取 -1 是只取序列中的最后一个作为输出
@@ -322,24 +329,23 @@ class Transformer(nn.Module):
 
 
 def main():
-    args = ModelArgs(100, 10, 100, 0.1, 512, 1000, 1000, 2)
-    text = "我喜欢快乐地学习大模型"
-    tokenizer = BertTokenizer.from_pretrained('bert-base-chinese')
-    inputs_token = tokenizer(
-        text,
-        return_tensors='pt',
-        max_length=args.max_seq_len,
-        truncation=True,
-        padding='max_length'
-    )
-    args.vocab_size = tokenizer.vocab_size
-    transformer = Transformer(args)
-    inputs_id = inputs_token['input_ids']
-    logits, loss = transformer.forward(inputs_id)
-    print(logits)
-    predicted_ids = torch.argmax(logits, dim=-1).item()
-    output = tokenizer.decode(predicted_ids)
-    print(output)
+    # 用一个小词表演示英译中的输入和输出，无需下载分词器或补齐长度。
+    vocab = ["<bos>", "<eos>", "Thank", "you", "very", "much", "非常", "感谢", "你"]
+    args = ModelArgs(n_embd=16, n_heads=2, dim=16, dropout=0.1, max_seq_len=8,
+                     vocab_size=len(vocab), block_size=8, n_layer=2, bos_token_id=0)
+    model = Transformer(args)
+    src = torch.tensor([[2, 3, 4, 5, 1]])   # Thank you very much <eos>
+    tgt = torch.tensor([[0, 6, 7, 8, 1]])   # <bos> 非常 感谢 你 <eos>
+    decoder_input_ids = tgt[:, :-1]
+    targets = tgt[:, 1:]
+    logits, loss = model(src, targets, decoder_input_ids=decoder_input_ids)
+    print("训练时各位置的 logits 形状", logits.shape, "交叉熵", loss.item())
+
+    # 模型尚未训练，这里只演示给定前缀后如何预测下一个词。
+    model.eval()
+    with torch.no_grad():
+        next_logits, _ = model(src, decoder_input_ids=tgt[:, :2])  # <bos> 非常
+        print("下一词的 logits 形状", next_logits.shape)
 
 if __name__ == "__main__":
     print("开始")
