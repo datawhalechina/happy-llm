@@ -371,6 +371,7 @@ inputs = tokenizer.apply_chat_template(messages,
                                        enable_thinking=False).to('cuda')
 
 gen_kwargs = {"max_length": 2500, "do_sample": True, "top_k": 1}
+model.eval()  # 切换到评估模式，关闭 LoRA 层的 Dropout
 with torch.no_grad():
     outputs = model.generate(**inputs, **gen_kwargs)
     outputs = outputs[:, inputs['input_ids'].shape[1]:]
