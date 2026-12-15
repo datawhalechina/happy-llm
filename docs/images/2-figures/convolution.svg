@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1120 584" width="1120" height="584" role="img" aria-labelledby="title desc">
+  <title id="title">二维卷积中的局部感受野与权重共享</title>
+  <desc id="desc">输入有四行四列。相同的二乘二卷积核向右移动一格，先后得到输出左上角的两个值 2 和 5。步幅为 1，不填充。</desc>
+  <style>
+    text { font: 23px "PingFang SC","Microsoft YaHei",sans-serif; fill: #183451; text-anchor: middle }
+    .label { font-size: 24px; font-weight: 600 }
+    .num { font: 23px Menlo,Consolas,monospace }
+    .grid { fill: none; stroke: #adbfce; stroke-width: 1.5 }
+    .highlight { stroke-width: 3.5; rx: 4 }
+    .blue { fill: #d5ebff; stroke: #2567ad }
+    .green { fill: #caeee5; stroke: #117862 }
+    .arrow { stroke: #607a91; stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round }
+  </style>
+  <rect width="1120" height="584" fill="white" rx="18"/>
+  <defs>
+    <path id="arrow" class="arrow" d="M0 0h65m-11 -9 11 9 -11 9"/>
+    <g id="input">
+      <path class="grid" d="M0 0v192M0 0h192 M48 0v192M0 48h192 M96 0v192M0 96h192 M144 0v192M0 144h192 M192 0v192M0 192h192"/>
+      <text class="num" x="24" y="32">1</text><text class="num" x="72" y="32">2</text><text class="num" x="120" y="32">0</text><text class="num" x="168" y="32">3</text>
+      <text class="num" x="24" y="80">4</text><text class="num" x="72" y="80">1</text><text class="num" x="120" y="80">3</text><text class="num" x="168" y="80">2</text>
+      <text class="num" x="24" y="128">0</text><text class="num" x="72" y="128">2</text><text class="num" x="120" y="128">1</text><text class="num" x="168" y="128">1</text>
+      <text class="num" x="24" y="176">3</text><text class="num" x="72" y="176">0</text><text class="num" x="120" y="176">2</text><text class="num" x="168" y="176">4</text>
+    </g>
+    <g id="kernel">
+      <path class="grid" d="M0 0v112M0 0h112 M56 0v112M0 56h112 M112 0v112M0 112h112"/>
+      <text class="num" x="28" y="36">1</text><text class="num" x="84" y="36">0</text>
+      <text class="num" x="28" y="92">0</text><text class="num" x="84" y="92">1</text>
+    </g>
+    <g id="output">
+      <path class="grid" d="M0 0v168M0 0h168 M56 0v168M0 56h168 M112 0v168M0 112h168 M168 0v168M0 168h168"/>
+      <text class="num" x="28" y="36">2</text><text class="num" x="84" y="36">5</text><text class="num" x="140" y="36">2</text>
+      <text class="num" x="28" y="92">6</text><text class="num" x="84" y="92">2</text><text class="num" x="140" y="92">4</text>
+      <text class="num" x="28" y="148">0</text><text class="num" x="84" y="148">4</text><text class="num" x="140" y="148">5</text>
+    </g>
+  </defs>
+  <text class="label" x="168" y="43">输入 · 4 × 4</text>
+  <text class="label" x="424" y="43">共享卷积核</text>
+  <text class="label" x="666" y="43">逐项相乘再求和</text>
+  <text class="label" x="962" y="43">输出 · 3 × 3</text>
+  <path d="M42 312H1078" stroke="#d6e0e9" stroke-width="2" stroke-dasharray="6 6"/>
+  <g transform="translate(0 88)">
+    <g transform="translate(72 0)">
+      <rect class="highlight blue" x="0" width="96" height="96"/>
+      <use xlink:href="#input"/>
+      <rect x="0" width="96" height="96" stroke="#2567ad" stroke-width="3.5" fill="none" rx="4"/>
+    </g>
+    <use xlink:href="#arrow" x="284" y="96"/>
+    <rect x="368" y="40" width="112" height="112" fill="#fff0ce"/>
+    <use xlink:href="#kernel" x="368" y="40"/>
+    <text class="num" x="664" y="72">1 × 1 + 2 × 0</text>
+    <text class="num" x="651" y="108">+ 4 × 0 + 1 × 1</text>
+    <text class="label" x="664" y="155">= 2</text>
+    <use xlink:href="#arrow" x="788" y="96"/>
+    <rect class="highlight blue" x="878" y="12" width="56" height="56"/>
+    <use xlink:href="#output" x="878" y="12"/>
+  </g>
+  <g transform="translate(0 342)">
+    <g transform="translate(72 0)">
+      <rect class="highlight green" x="48" width="96" height="96"/>
+      <use xlink:href="#input"/>
+      <rect x="48" width="96" height="96" stroke="#117862" stroke-width="3.5" fill="none" rx="4"/>
+    </g>
+    <use xlink:href="#arrow" x="284" y="96"/>
+    <rect x="368" y="40" width="112" height="112" fill="#fff0ce"/>
+    <use xlink:href="#kernel" x="368" y="40"/>
+    <text class="num" x="664" y="72">2 × 1 + 0 × 0</text>
+    <text class="num" x="651" y="108">+ 1 × 0 + 3 × 1</text>
+    <text class="label" x="664" y="155">= 5</text>
+    <use xlink:href="#arrow" x="788" y="96"/>
+    <rect class="highlight green" x="934" y="12" width="56" height="56"/>
+    <use xlink:href="#output" x="878" y="12"/>
+  </g>
+</svg>
