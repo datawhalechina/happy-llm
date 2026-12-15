@@ -793,16 +793,21 @@ class PositionalEncoding(nn.Module):
 
 ### 2.3.3 一个完整的 Transformer
 
-上述所有组件，再按照下图的 Tranfromer 结构拼接起来就是一个完整的 Transformer 模型了，如图2.7所示：
+上述所有组件，按照图2.7所示的 Transformer 结构拼接起来就是一个完整的 Transformer 模型了：
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/3-1.png" alt="图片描述" width="80%"/>
-  <p>图2.7 Transformer 模型结构</p>
+  <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/3-1.png" alt="Post-Norm Transformer 模型结构" width="80%"/>
+  <p>图2.7 Post-Norm Transformer 模型结构</p>
 </div>
 
-但需要注意的是，上图是原论文《Attention is all you need》配图，LayerNorm 层放在了 Attention 层后面，也就是“Post-Norm”结构，但在其发布的源代码中，LayerNorm 层是放在 Attention 层前面的，也就是“Pre Norm”结构。考虑到目前 LLM 一般采用“Pre-Norm”结构（可以使 loss 更稳定），本文在实现时采用“Pre-Norm”结构。
+但需要注意的是，图2.7是原论文《Attention is all you need》的配图，LayerNorm 层放在了 Attention 层后面，也就是“Post-Norm”结构；而在其发布的源代码中，LayerNorm 层是放在 Attention 层前面的，也就是“Pre-Norm”结构。考虑到目前 LLM 一般采用“Pre-Norm”结构（可以使 loss 更稳定），本文在实现时也采用“Pre-Norm”结构。为了更直观地对比两种结构，图2.8给出了对应的 Pre-Norm Transformer 示意图：
 
-如图，经过 tokenizer 映射后的输出先经过 Embedding 层和 Positional Embedding 层编码，然后进入上一节讲过的 N 个 Encoder 和 N 个 Decoder（在 Transformer 原模型中，N 取为6），最后经过一个线性层和一个 Softmax 层就得到了最终输出。
+<div align="center">
+  <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/3-2.png" alt="Pre-Norm Transformer 模型结构" width="80%"/>
+  <p>图2.8 Pre-Norm Transformer 模型结构（⊕ 表示残差相加）</p>
+</div>
+
+以图2.8的 Pre-Norm 结构为例，经过 tokenizer 映射后的输出先经过 Embedding 层和 Positional Embedding 层编码，然后进入上一节讲过的 N 个 Encoder 和 N 个 Decoder（在 Transformer 原模型中，N 取为6），最后经过一个线性层和一个 Softmax 层就得到了最终输出。
 
 基于之前所实现过的组件，我们实现完整的 Transformer 模型：
 
