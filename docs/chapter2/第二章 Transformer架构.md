@@ -740,19 +740,29 @@ $$
 
 再取 $\theta_i = 10000^{-2i/d}$（该形式可以使得随着|m−n|的增大，⟨pm,pn⟩有着趋于零的趋势，这一点可以通过对位置编码做积分来证明，而 base 取为 10000 是实验结果），就得到了上文的编码方式。
 
-当 $H$ 不是一个单位矩阵时，因为模型的 Embedding 层所形成的 d 维向量之间任意两个维度的相关性比较小，满足一定的解耦性，我们可以将其视作对角矩阵，那么使用上述编码：
+接下来考虑 $\mathcal{H}$ 为对角矩阵的情形。这里沿用上式中先余弦、后正弦的排列顺序。对于偶数维度 $d$，从 0 开始编号，第 $i$ 对维度为 $(2i, 2i+1)$，对应的对角元素记为 $a_i=\mathcal{H}_{2i,2i}$ 和 $b_i=\mathcal{H}_{2i+1,2i+1}$。例如，$d=4$ 时只有 $(0,1)$ 和 $(2,3)$ 两对，所以 $i$ 只取 0 和 1。
 
 $$
-\begin{equation}\boldsymbol{p}_m^{\top} \boldsymbol{\mathcal{H}} \boldsymbol{p}_n=\sum_{i=1}^{d/2} \boldsymbol{\mathcal{H}}_{2i,2i} \cos m\theta_i \cos n\theta_i + \boldsymbol{\mathcal{H}}_{2i+1,2i+1} \sin m\theta_i \sin n\theta_i\end{equation}
+\begin{equation}
+\boldsymbol{p}_m^{\top} \mathcal{H} \boldsymbol{p}_n =
+\sum_{i=0}^{d/2-1} \left[
+a_i \cos(m\theta_i)\cos(n\theta_i) + b_i \sin(m\theta_i)\sin(n\theta_i)
+\right]
+\end{equation}
 $$
 
-通过积化和差：
+对每一对维度分别使用积化和差公式，得到
 
 $$
-\begin{equation}\sum_{i=1}^{d/2} \frac{1}{2}\left(\boldsymbol{\mathcal{H}}_{2i,2i} + \boldsymbol{\mathcal{H}}_{2i+1,2i+1}\right) \cos (m-n)\theta_i + \frac{1}{2}\left(\boldsymbol{\mathcal{H}}_{2i,2i} - \boldsymbol{\mathcal{H}}_{2i+1,2i+1}\right) \cos (m+n)\theta_i \end{equation}
+\begin{equation}
+\boldsymbol{p}_m^{\top} \mathcal{H} \boldsymbol{p}_n =
+\sum_{i=0}^{d/2-1} \left[
+\frac{a_i+b_i}{2}\cos((m-n)\theta_i) + \frac{a_i-b_i}{2}\cos((m+n)\theta_i)
+\right]
+\end{equation}
 $$
 
-说明该编码仍然可以表示相对位置。
+第一项包含相对位置 $m-n$，第二项还依赖于 $m+n$。当每一对维度的权重都满足 $a_i=b_i$ 时，第二项消失，结果就只与相对位置有关。
 
 上述​编码结果，如图2.6所示：
 
