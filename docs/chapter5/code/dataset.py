@@ -116,4 +116,6 @@ class SFTDataset(Dataset):
         X = np.array(input_id[:-1]).astype(np.int64)
         Y = np.array(input_id[1:]).astype(np.int64)
         loss_mask = np.array(loss_mask[1:]).astype(np.int64)
+        # 填充和 <|im_end|> 共用 ID。按位置忽略非监督标签，保留助手回复的结束符。
+        Y[loss_mask == 0] = -100
         return torch.from_numpy(X), torch.from_numpy(Y), torch.from_numpy(loss_mask)
