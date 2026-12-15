@@ -13,12 +13,14 @@
   <p>图2.1 全连接神经网络</p>
 </div>
 
-- 卷积神经网络（Convolutional Neural Network，CNN），即训练参数量远小于全连接神经网络的卷积层来进行特征提取和学习，如图2.2所示:
+- 卷积神经网络（Convolutional Neural Network，CNN）用卷积核提取局部特征。如图2.2所示，我们让一个 $2 \times 2$ 的卷积核在 $4 \times 4$ 的输入上滑动，每次移动一格，边缘不做填充。每个输出值只取决于框内的四个数，这个区域就是该位置的局部感受野。
 
 <div align="center">
-  <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/1-1.png" alt="图片描述" width="90%"/>
-  <p>图2.2 卷积神经网络</p>
+  <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/convolution.svg" alt="同一个卷积核在相邻的两个局部窗口中分别计算出 2 和 5" width="100%"/>
+  <p>图2.2 卷积层的局部感受野与权重共享</p>
 </div>
+
+图中两行展示了同一次卷积的两个步骤。先看左上角的蓝框，卷积核只有主对角线上的权重为 1，算出的值为 $1 + 1 = 2$。向右移动一格后，绿框里的输入变了，卷积核的四个权重仍然相同，算出的值为 $2 + 3 = 5$。在不同位置重复使用同一组权重，就叫作**权重共享**。遍历所有位置后，我们得到一张 $3 \times 3$ 的特征图。
 
 - 循环神经网络（Recurrent Neural Network，RNN），能够使用历史信息作为输入、包含环和自重复的网络，如图2.3所示:
 
