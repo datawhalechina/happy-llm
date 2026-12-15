@@ -288,8 +288,11 @@ if __name__ == "__main__":
     device_type = "cuda" if "cuda" in args.device else "cpu"
 
     # 设置混合精度训练的上下文管理器
+    # 先将字符串转为 torch 的 dtype 对象；autocast 不传 dtype 时 CUDA 默认使用 float16，
+    # 会让 --dtype=bfloat16 实际仍以 float16 训练
+    ptdtype = {'float32': torch.float32, 'bfloat16': torch.bfloat16, 'float16': torch.float16}[args.dtype]
     # CPU训练时使用nullcontext，GPU训练时使用autocast
-    ctx = nullcontext() if device_type == "cpu" else torch.cuda.amp.autocast()
+    ctx = nullcontext() if device_type == "cpu" else torch.cuda.amp.autocast(dtype=ptdtype)
 
     # ==================== 模型和数据初始化 ====================
     # 初始化模型和分词器
@@ -310,8 +313,8 @@ if __name__ == "__main__":
 
     # ==================== 优化器和训练组件初始化 ====================
     # 初始化混合精度训练的梯度缩放器
-    # 只有在使用float16或bfloat16时才启用
-    scaler = torch.cuda.amp.GradScaler(enabled=(args.dtype in ['float16', 'bfloat16']))
+    # 只有 float16 的梯度容易下溢，需要缩放；bfloat16 与 float32 指数位宽相同，不需要
+    scaler = torch.cuda.amp.GradScaler(enabled=(args.dtype == 'float16'))
     
     # 初始化Adam优化器
     optimizer = optim.Adam(model.parameters(), lr=args.learning_rate)
