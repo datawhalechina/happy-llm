@@ -124,6 +124,9 @@ $$
 基于上文，我们可以很简单地使用 Pytorch 来实现注意力机制的代码：
 
 ```python
+import math
+import torch
+
 '''注意力计算函数'''
 def attention(query, key, value, dropout=None):
     '''
@@ -157,12 +160,23 @@ def attention(query, key, value, dropout=None):
 
 ​但在 Transformer 的 Encoder 结构中，使用的是 注意力机制的变种 —— 自注意力（self-attention，自注意力）机制。所谓自注意力，即是计算本身序列中每个元素对其他元素的注意力分布，即在计算过程中，Q、K、V 都由同一个输入通过不同的参数矩阵计算得到。在 Encoder 中，Q、K、V 分别是输入对参数矩阵 $W_q、W_k、W_v$ 做积得到，从而拟合输入语句中每一个 token 对其他所有 token 的关系。
 
-通过自注意力机制，我们可以找到一段文本中每一个 token 与其他所有 token 的相关关系大小，从而建模文本之间的依赖关系。​在代码中的实现，self-attention 机制其实是通过给 Q、K、V 的输入传入同一个参数实现的：
+上节的 `attention` 函数直接接收投影后的 Q、K、V。我们用一段包含 3 个 token 的序列来试一试，每个 token 用一个 8 维向量表示。先把同一个输入 `x` 分别送入三个独立的线性层，再把结果传给 `attention`。
 
 ```python
-# attention 为上文定义的注意力计算函数
-attention(x, x, x)
+from torch import nn
+
+x = torch.randn(1, 3, 8)  # (batch_size, seq_len, embedding_dim)
+wq = nn.Linear(8, 8, bias=False)
+wk = nn.Linear(8, 8, bias=False)
+wv = nn.Linear(8, 8, bias=False)
+
+q, k, v = wq(x), wk(x), wv(x)
+output, weights = attention(q, k, v)
+print(output.shape)   # torch.Size([1, 3, 8])
+print(weights.shape)  # torch.Size([1, 3, 3])
 ```
+
+这里 `weights[0, i, j]` 表示第 $i$ 个 token 分配给第 $j$ 个 token 的注意力权重。后面 2.1.6 节的 `MultiHeadAttention` 把这三个线性层放在了模块内部，所以做自注意力时可以直接给该模块传入三次 `x`。
 
 ### 2.1.5 掩码自注意力
 
