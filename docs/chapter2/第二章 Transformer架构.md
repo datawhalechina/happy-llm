@@ -414,7 +414,7 @@ class MLP(nn.Module):
         super().__init__()
         # 定义第一层线性变换，从输入维度到隐藏维度
         self.w1 = nn.Linear(dim, hidden_dim, bias=False)
-        # 定义第二层线性变换，从隐藏维度到输入维度
+        # 定义第二层线性变换，从隐藏维度到输出维度（此处与输入维度相同）
         self.w2 = nn.Linear(hidden_dim, dim, bias=False)
         # 定义dropout层，用于防止过拟合
         self.dropout = nn.Dropout(dropout)
@@ -508,7 +508,7 @@ h = x + self.attention.forward(self.attention_norm(x))
 out = h + self.feed_forward.forward(self.fnn_norm(h))
 ```
 
-在上文代码中，self.attention_norm 和 self.fnn_norm 都是 LayerNorm 层，self.attn 是注意力层，而 self.feed_forward 是前馈神经网络。
+在上文代码中，self.attention_norm 和 self.fnn_norm 都是 LayerNorm 层，self.attention 是注意力层，而 self.feed_forward 是前馈神经网络。
 
 ### 2.2.5 Encoder
 
@@ -655,16 +655,16 @@ self.tok_embeddings = nn.Embedding(args.vocab_size, args.dim)
 
 但从上文对注意力机制的分析我们可以发现，在注意力机制的计算过程中，对于序列中的每一个 token，其他各个位置对其来说都是平等的，即“我喜欢你”和“你喜欢我”在注意力机制看来是完全相同的，但无疑这是注意力机制存在的一个巨大问题。因此，为使用序列顺序信息，保留序列中的相对位置信息，Transformer 采用了位置编码机制，该机制也在之后被多种模型沿用。
 
-​位置编码，即根据序列中 token 的相对位置对其进行编码，再将位置编码加入词向量编码中。位置编码的方式有很多，Transformer 使用了正余弦函数来进行位置编码（绝对位置编码Sinusoidal），其编码方式为：
+​位置编码，即根据序列中 token 的相对位置对其进行编码，再将位置编码加入词向量编码中。位置编码的方式有很多，Transformer 使用了正余弦函数来进行位置编码（绝对位置编码 Sinusoidal），其编码方式为：
 
 $$
 PE(pos, 2i) = sin(pos/10000^{2i/d_{model}})\\
 PE(pos, 2i+1) = cos(pos/10000^{2i/d_{model}})
 $$
 
-上式中，pos 为 token 在句子中的位置，2i 和 2i+1 则指示了位置编码向量的维度索引是奇数还是偶数，从上式中我们可以看出对于奇数维度和偶数维度，Transformer 采用了不同的函数进行编码。
+上式中，pos 为 token 在句子中的位置，2i 和 2i+1 分别对应偶数与奇数维度索引。从上式中我们可以看出，Transformer 对偶数维度和奇数维度分别采用了不同的函数进行编码。
 
-我们以一个简单的例子来说明位置编码的计算过程：假如我们输入的是一个长度为 4 的句子"I like to code"，我们可以得到下面的词向量矩阵 $\rm x$ ，其中每一行代表的就是一个词向量， $\rm x_0=[0.1,0.2,0.3,0.4]$ 对应的就是“I”的词向量，它的pos就是为0，以此类推，第二行代表的是“like”的词向量，它的pos就是1：
+我们以一个简单的例子来说明位置编码的计算过程：假如我们输入的是一个长度为 4 的句子"I like to code"，我们可以得到下面的词向量矩阵 $\rm x$ ，其中每一行代表一个词向量， $\rm x_0=[0.1,0.2,0.3,0.4]$ 对应“I”的词向量，其 pos 为 0。以此类推，第二行代表“like”的词向量，其 pos 为 1：
 
 $$
 \rm x = \begin{bmatrix} 
