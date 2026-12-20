@@ -5,7 +5,7 @@ import unicodedata
 from dataclasses import dataclass
 
 
-ANSWER_PATTERN = re.compile(r"^\s*Answer:\s*(.*?)\s*$", re.IGNORECASE | re.MULTILINE)
+ANSWER_PATTERN = re.compile(r"\s*Answer:(.*)", re.IGNORECASE)
 ARTICLE_PATTERN = re.compile(r"\b(a|an|the)\b", re.IGNORECASE)
 
 
@@ -31,11 +31,13 @@ def normalize_answer(text: str) -> str:
 
 def extract_answer(text: str) -> str | None:
     """只接受恰好一行非空的 Answer: 最终答案。"""
-    matches = ANSWER_PATTERN.findall(text)
-    if len(matches) != 1:
+    lines = text.rstrip().splitlines()
+    if not lines:
         return None
-    answer = matches[0].strip()
-    return answer or None
+    final = ANSWER_PATTERN.fullmatch(lines[-1])
+    if not final or any(ANSWER_PATTERN.match(line) for line in lines[:-1]):
+        return None
+    return final.group(1).strip() or None
 
 
 def score_answer(text: str, references: list[str]) -> RewardResult:
