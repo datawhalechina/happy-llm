@@ -82,6 +82,8 @@
 
 - [大模型生成 Token 的方式有哪些？](./Extra-Chapter/generation-method/readme.md) @[不要葱姜蒜](https://github.com/kmno4-zx) 2025-10-17
 
+- [小模型预训练系列复盘：PyraLM 从探索走向双榜第一](./Extra-Chapter/pyralm-slm-pretraining/readme.md) @[Lazyshu](https://github.com/lzy-wj) 2026-12-25
+
 
 > &emsp;&emsp;*如果大家在学习 Happy-LLM 项目或 LLM 相关知识中有自己独到的见解、认知、实践，欢迎大家 PR 在 [Extra Chapter LLM Blog](./Extra-Chapter/) 中。请遵守 Extra Chapter LLM Blog 的 [PR 规范](./Extra-Chapter/Readme.md)，我们会视 PR 内容的质量和价值来决定是否合并或补充到 Happy-LLM 正文中来。*
 
@@ -141,6 +143,7 @@
 - [蔡鋆捷](https://github.com/xinala-781)（内容贡献者-福州大学）
 - [ShaohonChen](https://github.com/ShaohonChen) （情感机器实验室研究员-西安电子科技大学在读硕士）
 - [肖鸿儒, 庄健琨](https://github.com/Hongru0306) (内容贡献者-同济大学)
+- [Lazyshu](https://github.com/lzy-wj)（情感机器实验室研究员-北京邮电大学本科生）
 
 ### 特别感谢
 - 感谢 [@Sm1les](https://github.com/Sm1les) 对本项目的帮助与支持
