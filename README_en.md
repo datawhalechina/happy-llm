@@ -71,6 +71,8 @@
 
 - [CDDRS: Key elements guided Enhancement for RAG-based Retrieval Methods](./Extra-Chapter/CDDRS/readme.md) @[Hongru0306](https://github.com/Hongru0306) 2025-8-21
 
+- [Pretraining the PyraLM Small Language Model Family: From Exploration to Dual-Leaderboard #1](./Extra-Chapter/pyralm-slm-pretraining/readme.md) @[Lazyshu](https://github.com/lzy-wj) 2026-12-25
+
 
 > &emsp;&emsp;* If anyone has unique insights, knowledge, or practices related to the Happy-LLM project or LLMs in general, you are welcome to submit a PR to the [Extra Chapter LLM Blog](./Extra-Chapter/). Please adhere to the [PR Guidances](./Extra-Chapter/Readme.md). We will decide whether to merge or supplement the content into the main Happy-LLM text based on the quality and value of the PR.*
 
