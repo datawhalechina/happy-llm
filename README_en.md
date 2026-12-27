@@ -44,7 +44,8 @@
 
 | Chapter | Key Content | Status |
 | --- | --- | --- |
-| [Preface](./docs/README.md) | Project origin, background, and reader recommendations | ✅ |
+| [Study and Environment Setup](./docs/学习与环境准备.md) | Chapter dependencies, hardware recommendations, and practice resources | ✅ |
+| [Preface](./docs/前言.md) | Project origin, background, and reader recommendations | ✅ |
 | [Chapter 1: NLP Basic Concepts](./docs/chapter1/第一章%20NLP基础概念.md) | What is NLP, development history, task classification, text representation evolution | ✅ |
 | [Chapter 2: Transformer Architecture](./docs/chapter2/第二章%20Transformer架构.md) | Attention mechanism, Encoder-Decoder, hands-on Transformer building | ✅ |
 | [Chapter 3: Pre-trained Language Models](./docs/chapter3/第三章%20预训练语言模型.md) | Comparison of Encoder-only, Encoder-Decoder, Decoder-Only models | ✅ |
