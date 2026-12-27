@@ -148,8 +148,9 @@ def train_epoch(epoch):
                     "lr": optimizer.param_groups[-1]['lr']
                 })
 
-        # 每save_interval步保存一次模型
-        if (step + 1) % args.save_interval == 0:
+        # 定期保存，并在训练结束时写入最后一次更新后的权重。
+        is_last_step = epoch + 1 == args.epochs and step + 1 == iter_per_epoch
+        if (step + 1) % args.save_interval == 0 or is_last_step:
             model.eval()  # 切换到评估模式
             # 构建检查点文件名
             ckp = f'{args.save_dir}/pretrain_{lm_config.dim}_{lm_config.n_layers}_{lm_config.vocab_size}.pth'
