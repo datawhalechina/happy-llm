@@ -46,7 +46,7 @@
 | [第5章 初めての LLM 実装](https://datawhalechina.github.io/happy-llm/#/ja/chapter5) | トークナイザーの学習と Llama 2 をベースにした小規模モデルの実装 | [コード](./docs/chapter5/code/) |
 | [第6章 LLM の学習実践](https://datawhalechina.github.io/happy-llm/#/ja/chapter6) | Transformers を使った事前学習と、LoRA や QLoRA によるファインチューニング | [コード](./docs/chapter6/code/) |
 | [第7章 LLM の応用](https://datawhalechina.github.io/happy-llm/#/ja/chapter7) | モデルの評価、検索拡張生成（RAG）パイプラインの構築、エージェントへのツールの組み込み | [RAG](./docs/chapter7/RAG/) · [エージェント](./docs/chapter7/Agent/) |
-| [第8章 LLM の強化学習](https://datawhalechina.github.io/happy-llm/#/ja/chapter8) | GRPO、OPD、Search-R1、ReTool の仕組みと実践 | [コード](./docs/chapter8/) |
+| 💡 [第8章 LLM の強化学習](https://datawhalechina.github.io/happy-llm/#/ja/chapter8) | GRPO、OPD、Search-R1、ReTool の仕組みと実践 | [コード](./docs/chapter8/) |
 
 第6章では、まず[実習ガイド](https://datawhalechina.github.io/happy-llm/#/ja/practice)に目を通し、実習を終えたら補足資料の[「人間の選好に基づくアライメント」](https://datawhalechina.github.io/happy-llm/#/ja/alignment)に進んでください。第8章のあとにエージェントの学習実験をさらに試したい方は、[agentic-rl-lab](https://github.com/KMnO4-zx/agentic-rl-lab) もご覧ください。
 

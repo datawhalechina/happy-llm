@@ -6,6 +6,8 @@
   "description": "Des bases du traitement du langage à l’apprentissage par renforcement des agents, découvrez le fonctionnement d’un modèle en le créant, en l’entraînant et en l’utilisant.",
   "start": "Commencer", "resume": "Reprendre la lecture", "pdf": "PDF en chinois", "pdfTitle": "Télécharger le PDF en chinois",
   "all": "Tous", "theory": "Fondements", "practice": "Pratique", "chapter": "Chapitre {n}",
+  "latest": "Nouveau chapitre", "readLatest": "Commencer ici",
+  "latestTeaser": "Comment entraîner un agent à chercher sur le Web et à coder ?",
   "titles": {
     "preface": "Préface", "setup": "Guide et installation", "practice": "Travaux pratiques du chapitre 6", "alignment": "Alignement sur les préférences humaines",
     "chapter1": "Bases du traitement du langage", "chapter2": "Architecture du Transformer", "chapter3": "Modèles de langage préentraînés", "chapter4": "Grands modèles de langage",

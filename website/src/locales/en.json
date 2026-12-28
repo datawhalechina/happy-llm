@@ -6,6 +6,8 @@
   "description": "From NLP basics to agentic RL, learn how language models work as you build, train and use your own.",
   "start": "Start learning", "resume": "Continue reading", "pdf": "PDF (Chinese)", "pdfTitle": "Download the Chinese PDF",
   "all": "All", "theory": "Foundations", "practice": "Hands-on", "chapter": "Chapter {n}",
+  "latest": "Latest chapter", "readLatest": "Start here",
+  "latestTeaser": "How do you train an agent to search the web and write code?",
   "titles": {
     "preface": "Preface", "setup": "Study guide and setup", "practice": "Chapter 6 lab guide", "alignment": "Preference alignment",
     "chapter1": "NLP fundamentals", "chapter2": "Transformer architecture", "chapter3": "Pretrained language models", "chapter4": "Large language models",

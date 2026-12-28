@@ -28,7 +28,7 @@ try {
       const screen = document.documentElement.clientWidth
       if (document.documentElement.scrollWidth <= screen + 1) return ''
       return (
-        [...document.querySelectorAll('.topbar *,.hero *,.chapter-row,.prose>*')]
+        [...document.querySelectorAll('.topbar *,.hero *,.latest-chapter,.chapter-row,.prose>*')]
           .filter((el) => {
             const rect = el.getBoundingClientRect()
             return rect.right > screen + 1 || rect.left < -1
@@ -135,7 +135,12 @@ try {
       await page.locator('.choose-lang').click()
       await checkTheme(theme)
       await page.keyboard.press('Escape')
+      const latestHref = `#/${lang}/chapter8`
+      const featured = page.locator('a.latest-chapter')
+      assert(await featured.isVisible())
+      assert.equal(await featured.getAttribute('href'), latestHref)
       assert.equal(await page.locator('.chapter-row').count(), 8)
+      assert.equal(await page.locator('.chapter-row').last().getAttribute('href'), latestHref)
       await page.locator('.filters button').last().click()
       assert.equal(await page.locator('.chapter-row').count(), 4)
       if (await page.locator('.mobile-toggle').isVisible()) await page.locator('.mobile-toggle').click()
@@ -148,6 +153,16 @@ try {
         await visit('#/' + lang + '/' + id, `html[lang|="${lang}"] article[data-page="${id}"] .prose`)
         await checkTheme(theme)
         assert.equal(await page.locator('article h1').first().innerText(), titles[id])
+        if (id === 'chapter1') {
+          const menu = page.locator('.reader-mobile button').first()
+          const mobile = await menu.isVisible()
+          if (mobile) await menu.click()
+          assert.equal(await page.locator('.book-nav .new-badge').count(), 1)
+          const badge = page.locator(`.book-nav a[href="${latestHref}"] .new-badge`)
+          assert(await badge.isVisible())
+          assert.match(await badge.textContent(), /💡\s*NEW/)
+          if (mobile) await menu.click()
+        }
         await page.evaluate(async () => {
           const images = Array.from(document.querySelectorAll('.prose img'))
           await Promise.all(

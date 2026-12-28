@@ -62,7 +62,7 @@
 | [第五章 动手搭建大模型](./docs/chapter5/第五章%20动手搭建大模型.md) | 实现 LLaMA2、训练 Tokenizer、预训练小型 LLM | [阅读](https://datawhalechina.github.io/happy-llm/#/zh/chapter5) |
 | [第六章 大模型训练实践](./docs/chapter6/第六章%20大模型训练流程实践.md) | 预训练、有监督微调、LoRA/QLoRA 高效微调 | [阅读](https://datawhalechina.github.io/happy-llm/#/zh/chapter6) |
 | [第七章 大模型应用](./docs/chapter7/第七章%20大模型应用.md) | 模型评测、RAG 检索增强、Agent 智能体 | [阅读](https://datawhalechina.github.io/happy-llm/#/zh/chapter7) |
-| [第八章 Agentic-RL](./docs/chapter8/第八章%20大模型强化学习.md) | GRPO、OPD、Search-R1、ReTool（Coding Agent-RL） | [阅读](https://datawhalechina.github.io/happy-llm/#/zh/chapter8) |
+| 💡 [第八章 Agentic-RL](./docs/chapter8/第八章%20大模型强化学习.md) | GRPO、OPD、Search-R1、ReTool（Coding Agent-RL） | [阅读](https://datawhalechina.github.io/happy-llm/#/zh/chapter8) |
 | [Extra Chapter LLM Blog](./Extra-Chapter/) | 读者的学习笔记和实践分享，欢迎投稿。 | [文章列表](./Extra-Chapter/) |
 
 > 第六章介绍预训练、有监督微调和参数高效微调。动手前建议先看[第六章实践说明](https://datawhalechina.github.io/happy-llm/#/zh/practice)（[源文件](./docs/chapter6/readme.md)）和[学习与环境准备](./docs/学习与环境准备.md)。进阶内容见[偏好对齐](https://datawhalechina.github.io/happy-llm/#/zh/alignment)。

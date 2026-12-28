@@ -6,6 +6,8 @@
   "description": "Von den NLP-Grundlagen bis zum bestärkenden Lernen für Agenten. Lerne, wie Sprachmodelle funktionieren, indem du dein eigenes Modell baust, trainierst und einsetzt.",
   "start": "Kurs starten", "resume": "Weiterlesen", "pdf": "PDF (Chinesisch)", "pdfTitle": "Chinesische PDF-Ausgabe herunterladen",
   "all": "Alle", "theory": "Grundlagen", "practice": "Praxis", "chapter": "Kapitel {n}",
+  "latest": "Neuestes Kapitel", "readLatest": "Hier starten",
+  "latestTeaser": "Wie lernt ein Agent, im Web zu suchen und Code zu schreiben?",
   "titles": {
     "preface": "Vorwort", "setup": "Lernleitfaden und Einrichtung", "practice": "Praxisleitfaden zu Kapitel 6", "alignment": "Ausrichtung an menschlichen Präferenzen",
     "chapter1": "NLP-Grundlagen", "chapter2": "Transformer-Architektur", "chapter3": "Vortrainierte Sprachmodelle", "chapter4": "Große Sprachmodelle",

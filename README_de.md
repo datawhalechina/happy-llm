@@ -46,7 +46,7 @@ Die Idee zum Kurs entstand aus Fragen der Leserinnen und Leser von [self-llm](ht
 | [5. Dein erstes LLM](https://datawhalechina.github.io/happy-llm/#/de/chapter5) | Einen Tokenizer trainieren und ein kleines Modell auf Basis von Llama 2 implementieren | [Code](./docs/chapter5/code/) |
 | [6. Modelltraining in der Praxis](https://datawhalechina.github.io/happy-llm/#/de/chapter6) | Modelle mit Transformers vortrainieren und mit LoRA und QLoRA feinabstimmen | [Code](./docs/chapter6/code/) |
 | [7. LLM-Anwendungen](https://datawhalechina.github.io/happy-llm/#/de/chapter7) | Modelle bewerten, eine Pipeline für Retrieval-Augmented Generation aufbauen und einem Agenten Werkzeuge zur Verfügung stellen | [RAG](./docs/chapter7/RAG/) · [Agent](./docs/chapter7/Agent/) |
-| [8. Bestärkendes Lernen für LLMs](https://datawhalechina.github.io/happy-llm/#/de/chapter8) | GRPO, OPD, Search-R1 und ReTool anhand von Beispielen erproben | [Code](./docs/chapter8/) |
+| 💡 [8. Bestärkendes Lernen für LLMs](https://datawhalechina.github.io/happy-llm/#/de/chapter8) | GRPO, OPD, Search-R1 und ReTool anhand von Beispielen erproben | [Code](./docs/chapter8/) |
 
 Beginne in Kapitel 6 mit dem [Praxisleitfaden](https://datawhalechina.github.io/happy-llm/#/de/practice) und lies anschließend die [Ergänzung zur Ausrichtung an menschlichen Präferenzen](https://datawhalechina.github.io/happy-llm/#/de/alignment). Weitere Experimente zum Training von Agenten findest du im Anschluss an Kapitel 8 in [agentic-rl-lab](https://github.com/KMnO4-zx/agentic-rl-lab).
 

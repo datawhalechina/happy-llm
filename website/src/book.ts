@@ -18,6 +18,7 @@ export type Lang = keyof typeof languages
 export type Page = keyof typeof paths
 export const ids = Object.keys(paths) as Page[]
 export const chapters = ids.filter((id) => id.startsWith('chapter'))
+export const latestChapter: Page = 'chapter8'
 export type Route = { lang: Lang; page: Page | 'home' | 'catalog' | 'about'; section: string }
 export const isPage = (value: string): value is Page => Object.hasOwn(paths, value)
 export const locales: Record<Lang, typeof zh> = { zh, en, ja, ar, fr, de }

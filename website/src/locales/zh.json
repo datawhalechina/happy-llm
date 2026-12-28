@@ -6,6 +6,8 @@
   "description": "从 NLP 基础到 Agentic RL，循序渐进地理解大语言模型的核心原理，亲手搭建、训练并应用你的第一个大模型。",
   "start": "开始学习", "resume": "继续学习", "pdf": "下载 PDF", "pdfTitle": "下载中文版 PDF",
   "all": "全部", "theory": "基础篇", "practice": "实战篇", "chapter": "第 {n} 章",
+  "latest": "最新章节", "readLatest": "先学这一章",
+  "latestTeaser": "如何训练一个会搜索、能写代码的智能体？",
   "titles": {
     "preface": "前言", "setup": "学习与环境准备", "practice": "第六章实践说明", "alignment": "偏好对齐",
     "chapter1": "NLP 基础概念", "chapter2": "Transformer 架构", "chapter3": "预训练语言模型", "chapter4": "大语言模型",

@@ -23,7 +23,7 @@
   width: 94%;
   margin: auto;
   display: grid;
-  grid-template-columns: minmax(204px, 1fr) minmax(0, 3.75fr) minmax(188px, 1fr);
+  grid-template-columns: minmax(212px, 1fr) minmax(0, 3.75fr) minmax(188px, 1fr);
   gap: clamp(24px, 4vw, 68px);
   position: relative;
 }
@@ -63,11 +63,18 @@
   color: var(--accent);
   background: var(--subpaper);
 }
-.reader aside a span {
+.book-number {
   flex: none;
   white-space: nowrap;
   font: 500 12px/1.5 var(--display);
   letter-spacing: 0.05em;
+}
+.book-nav .new-badge {
+  margin-inline-start: 7px;
+  vertical-align: 1px;
+}
+.book-nav span:has(.new-badge) {
+  text-wrap: balance;
 }
 .reader aside a.current {
   color: var(--accent);
@@ -406,7 +413,7 @@
 }
 @media (max-width: 1120px) {
   .reader-layout {
-    grid-template-columns: minmax(178px, 1fr) minmax(0, 3.4fr);
+    grid-template-columns: minmax(212px, 1fr) minmax(0, 3.4fr);
   }
   .reader .toc {
     display: none;

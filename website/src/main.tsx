@@ -17,6 +17,7 @@ import {
   languages,
   locales,
   chapters,
+  latestChapter,
   currentRoute,
   href,
   isPage,
@@ -26,6 +27,7 @@ import {
   type Route,
 } from './book'
 import Reader from './Reader'
+import NewBadge from './NewBadge'
 import SearchDialog from './SearchDialog'
 import Surface from './Surface'
 import '@fontsource-variable/manrope'
@@ -239,6 +241,20 @@ function Home({ lang }: { lang: Lang }) {
           <Surface />
         </div>
       </section>
+      <a className="wrap latest-chapter" href={href(lang, latestChapter)}>
+        <span className="latest-label">
+          <NewBadge lang={lang} />
+          {t.chapter.replace('{n}', String(chapters.indexOf(latestChapter) + 1))}
+        </span>
+        <div className="latest-copy">
+          <strong>{t.titles[latestChapter]}</strong>
+          <span>{t.latestTeaser}</span>
+        </div>
+        <span className="latest-action">
+          {t.readLatest}
+          <ArrowRight size={18} className="forward" />
+        </span>
+      </a>
       <section id="catalog" className="wrap catalog">
         <div className="catalog-head">
           <h2>{t.catalog}</h2>

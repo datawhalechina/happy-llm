@@ -51,7 +51,7 @@
 | [5. بناء نموذجك اللغوي الأول](https://datawhalechina.github.io/happy-llm/#/ar/chapter5) | تدريب أداة ترميز وبناء نموذج صغير يستند إلى معمارية Llama 2 | [الشيفرة](./docs/chapter5/code/) |
 | [6. تدريب النماذج عمليًا](https://datawhalechina.github.io/happy-llm/#/ar/chapter6) | إجراء التدريب المسبق والضبط الدقيق باستخدام Transformers وLoRA وQLoRA | [الشيفرة](./docs/chapter6/code/) |
 | [7. تطبيقات النماذج اللغوية](https://datawhalechina.github.io/happy-llm/#/ar/chapter7) | تقييم النماذج وبناء نظام للتوليد المعزّز بالاسترجاع وتمكين وكيل من استخدام الأدوات | [RAG](./docs/chapter7/RAG/) · [الوكيل](./docs/chapter7/Agent/) |
-| [8. التعلّم المعزّز للنماذج اللغوية](https://datawhalechina.github.io/happy-llm/#/ar/chapter8) | تطبيق GRPO وOPD وSearch-R1 وReTool | [الشيفرة](./docs/chapter8/) |
+| 💡 [8. التعلّم المعزّز للنماذج اللغوية](https://datawhalechina.github.io/happy-llm/#/ar/chapter8) | تطبيق GRPO وOPD وSearch-R1 وReTool | [الشيفرة](./docs/chapter8/) |
 
 في الفصل السادس، ابدأ بـ[دليل التمارين](https://datawhalechina.github.io/happy-llm/#/ar/practice)، ثم انتقل إلى [ملحق المواءمة مع التفضيلات البشرية](https://datawhalechina.github.io/happy-llm/#/ar/alignment). وبعد الفصل الثامن، ستجد مزيدًا من تجارب تدريب الوكلاء في [agentic-rl-lab](https://github.com/KMnO4-zx/agentic-rl-lab).
 

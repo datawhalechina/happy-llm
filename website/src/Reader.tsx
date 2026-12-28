@@ -11,7 +11,8 @@ import {
   Plus,
   X,
 } from 'lucide-react'
-import { ids, chapters, href, locales, type Page, type BookPage, type Lang, type Route } from './book'
+import { ids, chapters, latestChapter, href, locales, type Page, type BookPage, type Lang, type Route } from './book'
+import NewBadge from './NewBadge'
 import 'katex/dist/katex.min.css'
 import 'highlight.js/styles/github-adaptive.css'
 
@@ -266,8 +267,11 @@ export default function Reader({ route, page: requestedPage }: { route: Route; p
               href={href(lang, id)}
               onClick={() => setOpen(null)}
             >
-              {chapters.includes(id) && <span dir="ltr">0{chapters.indexOf(id) + 1}</span>}
-              {t.titles[id]}
+              {chapters.includes(id) && <span className="book-number" dir="ltr">0{chapters.indexOf(id) + 1}</span>}
+              <span>
+                {t.titles[id]}
+                {id === latestChapter && <NewBadge lang={lang} />}
+              </span>
             </a>
           ))}
         </aside>

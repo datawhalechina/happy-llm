@@ -46,7 +46,7 @@ The course grew out of questions from readers of [self-llm](https://github.com/d
 | [5. Build your first LLM](https://datawhalechina.github.io/happy-llm/#/en/chapter5) | Train a tokenizer and implement a small model based on Llama 2 | [Code](./docs/chapter5/code/) |
 | [6. Training in practice](https://datawhalechina.github.io/happy-llm/#/en/chapter6) | Pretrain and fine-tune with Transformers, LoRA, and QLoRA | [Code](./docs/chapter6/code/) |
 | [7. LLM applications](https://datawhalechina.github.io/happy-llm/#/en/chapter7) | Evaluate models, build a retrieval-augmented generation pipeline, and give an agent tools | [RAG](./docs/chapter7/RAG/) · [Agent](./docs/chapter7/Agent/) |
-| [8. Reinforcement learning for LLMs](https://datawhalechina.github.io/happy-llm/#/en/chapter8) | Work through GRPO, OPD, Search-R1, and ReTool | [Code](./docs/chapter8/) |
+| 💡 [8. Reinforcement learning for LLMs](https://datawhalechina.github.io/happy-llm/#/en/chapter8) | Work through GRPO, OPD, Search-R1, and ReTool | [Code](./docs/chapter8/) |
 
 For Chapter 6, start with the [lab guide](https://datawhalechina.github.io/happy-llm/#/en/practice) and follow up with the [supplement on preference alignment](https://datawhalechina.github.io/happy-llm/#/en/alignment). For more agent training experiments after Chapter 8, see [agentic-rl-lab](https://github.com/KMnO4-zx/agentic-rl-lab).
 

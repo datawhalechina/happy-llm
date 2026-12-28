@@ -6,6 +6,8 @@
   "description": "自然言語処理の基礎からエージェントの強化学習まで。自分でモデルをつくり、学習させ、実際に使いながら、LLM の仕組みを学びます。",
   "start": "学習を始める", "resume": "続きを読む", "pdf": "PDF（中国語）", "pdfTitle": "中国語版の PDF をダウンロード",
   "all": "すべて", "theory": "基礎編", "practice": "実践編", "chapter": "第{n}章",
+  "latest": "最新の章", "readLatest": "この章から読む",
+  "latestTeaser": "検索もコーディングもできるエージェントをどう訓練する？",
   "titles": {
     "preface": "はじめに", "setup": "学習の進め方と環境構築", "practice": "第6章の実習ガイド", "alignment": "人間の選好に基づくアライメント",
     "chapter1": "自然言語処理の基礎", "chapter2": "Transformer の構造", "chapter3": "事前学習済み言語モデル", "chapter4": "大規模言語モデル",
