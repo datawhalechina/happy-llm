@@ -39,9 +39,11 @@ class GradientAccumulationRegression(unittest.TestCase):
         cls.tokenizer = AutoTokenizer.from_pretrained(CODE / "tokenizer_k", local_files_only=True)
         cls.scripts = [load_training_script(name) for name in ("ddp_pretrain", "ddp_sft_full")]
 
-    def check_training(self, batch_count, accumulation_steps, epochs, optimizer_class=torch.optim.SGD):
+    def check_training(self, batch_count, accumulation_steps, epochs, optimizer_class=torch.optim.SGD,
+                       save_interval=1000, expected_saves=1):
         for script in self.scripts:
-            with self.subTest(script=script.__name__, batches=batch_count), tempfile.TemporaryDirectory() as directory:
+            with self.subTest(script=script.__name__, batches=batch_count), tempfile.TemporaryDirectory() as directory, \
+                    patch.object(torch, "save", wraps=torch.save) as save:
                 path = Path(directory) / "train.jsonl"
                 if script.__name__ == "ddp_sft_full":
                     sample = [{"role": "user", "content": "a"}, {"role": "assistant", "content": "b"}]
@@ -55,6 +57,7 @@ class GradientAccumulationRegression(unittest.TestCase):
                 config = ModelConfig(dim=16, n_layers=1, n_heads=2, n_kv_heads=1,
                                      multiple_of=8, max_seq_len=32, vocab_size=len(self.tokenizer))
                 config.pad_token_id = self.tokenizer.pad_token_id
+                script.lm_config = config
                 script.model = Transformer(config)
                 reference = deepcopy(script.model)
                 script.optimizer = optimizer_class(script.model.parameters(), lr=0.01)
@@ -64,8 +67,8 @@ class GradientAccumulationRegression(unittest.TestCase):
                 script.ctx = nullcontext()
                 script.scaler = torch.amp.GradScaler("cpu", enabled=False)
                 script.args = SimpleNamespace(device="cpu", epochs=epochs, accumulation_steps=accumulation_steps,
-                                              grad_clip=1000.0, log_interval=1000, save_interval=1000,
-                                              use_swanlab=False)
+                                              grad_clip=1000.0, log_interval=1000, save_interval=save_interval,
+                                              save_dir=directory, use_swanlab=False)
                 script.get_lr = lambda *args: 0.01
                 script.Logger = lambda message: None
                 reference_batches = list(loader)
@@ -91,6 +94,13 @@ class GradientAccumulationRegression(unittest.TestCase):
                 finally:
                     hook.remove()
 
+                # Reload the file consumed by the next training or inference stage.
+                checkpoints = list(Path(directory).glob("*.pth"))
+                self.assertEqual(len(checkpoints), 1)
+                saved = torch.load(checkpoints[0], map_location="cpu", weights_only=True)
+                torch.testing.assert_close(saved, script.model.state_dict(), atol=0, rtol=0)
+                self.assertEqual(save.call_count, expected_saves)
+
     def test_short_epoch_updates_once(self):
         self.check_training(batch_count=3, accumulation_steps=4, epochs=1)
 
@@ -105,6 +115,12 @@ class GradientAccumulationRegression(unittest.TestCase):
 
     def test_adamw_partial_groups_match_reference(self):
         self.check_training(batch_count=6, accumulation_steps=4, epochs=2, optimizer_class=torch.optim.AdamW)
+
+    def test_final_partial_group_replaces_periodic_checkpoint(self):
+        self.check_training(batch_count=6, accumulation_steps=4, epochs=2, save_interval=4, expected_saves=3)
+
+    def test_final_step_on_save_boundary_writes_once(self):
+        self.check_training(batch_count=4, accumulation_steps=2, epochs=1, save_interval=4)
 
 
 if __name__ == "__main__":

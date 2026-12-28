@@ -112,8 +112,9 @@ def train_epoch(epoch):
                     "lr": optimizer.param_groups[-1]['lr']
                 })
 
-        # 保存模型
-        if (step + 1) % args.save_interval == 0:
+        # 定期保存，并在训练结束时写入最后一次更新后的权重。
+        is_last_step = epoch + 1 == args.epochs and step + 1 == iter_per_epoch
+        if (step + 1) % args.save_interval == 0 or is_last_step:
             model.eval()
             ckp = f'{args.save_dir}/sft_dim{lm_config.dim}_layers{lm_config.n_layers}_vocab_size{lm_config.vocab_size}.pth'
 
