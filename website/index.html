@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Select the saved palette before the first paint.
+      const saved = localStorage.getItem('happy-reader')
+      const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    </script>
+    <style>
+      html[data-theme="light"] { color-scheme: light; background: #fff }
+      html[data-theme="dark"] { color-scheme: dark; background: #111318 }
+    </style>
+    <meta name="description" content="Happy-LLM 是 Datawhale 的开源大语言模型教程。从 NLP 基础和 Transformer，到亲手搭建、训练和应用大模型。" />
+    <link rel="icon" href="./site/mark.svg" type="image/svg+xml" />
+    <title>Happy-LLM · Datawhale</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/main.tsx"></script>
+  </body>
+</html>

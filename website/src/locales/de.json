@@ -1,0 +1,31 @@
+{
+  "home": "Start", "catalog": "Kapitel", "guide": "Lernleitfaden", "about": "Über das Projekt",
+  "search": "Suchen", "language": "Sprache wählen", "menu": "Menü", "close": "Schließen",
+  "tag": "Ein offener Kurs von Datawhale",
+  "title": "Ein LLM von Grund auf bauen",
+  "description": "Von den NLP-Grundlagen bis zum bestärkenden Lernen für Agenten. Lerne, wie Sprachmodelle funktionieren, indem du dein eigenes Modell baust, trainierst und einsetzt.",
+  "start": "Kurs starten", "resume": "Weiterlesen", "pdf": "PDF (Chinesisch)", "pdfTitle": "Chinesische PDF-Ausgabe herunterladen",
+  "all": "Alle", "theory": "Grundlagen", "practice": "Praxis", "chapter": "Kapitel {n}",
+  "titles": {
+    "preface": "Vorwort", "setup": "Lernleitfaden und Einrichtung", "practice": "Praxisleitfaden zu Kapitel 6", "alignment": "Ausrichtung an menschlichen Präferenzen",
+    "chapter1": "NLP-Grundlagen", "chapter2": "Transformer-Architektur", "chapter3": "Vortrainierte Sprachmodelle", "chapter4": "Große Sprachmodelle",
+    "chapter5": "Dein erstes LLM", "chapter6": "Modelltraining in der Praxis", "chapter7": "LLM-Anwendungen", "chapter8": "Bestärkendes Lernen für LLMs"
+  },
+  "summaries": [
+    "Erfahre anhand von Tokenisierung, Textklassifikation und Wortvektoren, wie Computer Sprache verarbeiten.",
+    "Lerne den Aufmerksamkeitsmechanismus kennen und programmiere Encoder, Decoder und einen vollständigen Transformer.",
+    "Vergleiche die Architekturen von BERT, T5 und GPT und untersuche, wie sie aus Texten lernen.",
+    "Untersuche den Einfluss der Modellgröße und neu entstehende Fähigkeiten, vom Vortraining bis zur Ausrichtung an menschlichen Präferenzen.",
+    "Baue LLaMA 2 in PyTorch nach und trainiere einen Tokenizer sowie ein Modell mit 215 Millionen Parametern.",
+    "Nutze Transformers, DeepSpeed und LoRA für Vortraining und Feinabstimmung.",
+    "Bewerte Modelle, baue ein RAG-System und gib einem Agenten Zugriff auf externe Werkzeuge.",
+    "Lerne GRPO, OPD, Search-R1 und ReTool kennen, um Agenten das Recherchieren und Programmieren beizubringen."
+  ],
+  "onPage": "Auf dieser Seite", "previous": "Zurück", "next": "Weiter", "copy": "Code kopieren", "copied": "Kopiert", "copyError": "Bitte manuell kopieren",
+  "light": "Zum hellen Modus wechseln", "dark": "Zum dunklen Modus wechseln", "larger": "Schrift vergrößern", "smaller": "Schrift verkleinern",
+  "top": "Nach oben", "enlarge": "Bild vergrößern", "source": "Quelle ansehen", "searchHint": "Kapitel, Begriffe und Stichwörter suchen…",
+  "suggestions": "Schnellzugriff", "results": "Suchergebnisse", "empty": "Keine Treffer. Versuche es mit einem anderen Suchbegriff.", "loading": "Wird geladen…", "failed": "Die Seite konnte nicht geladen werden.", "retry": "Erneut versuchen",
+  "aboutText": "Happy-LLM ist ein offener Kurs der Datawhale-Community. Du beginnst mit den Grundlagen der Sprachverarbeitung und setzt mathematische Konzepte in lauffähigen Beispielen um. So kommst du von der ersten Zeile PyTorch bis zum vollständigen Trainingslauf.",
+  "team": "Kernteam", "models": "Modelle herunterladen", "contribute": "Mitmachen", "contributeText": "Ist eine Stelle unklar, hast du einen Übersetzungsfehler entdeckt oder möchtest du ein Experiment vorstellen? Diskutiere mit uns auf GitHub.",
+  "translation": "Diese Übersetzung ist ein Entwurf. Abbildungen, Codekommentare und einige Beispiele sind weiterhin auf Chinesisch.", "license": "Lizenziert unter CC BY-NC-SA 4.0", "repo": "GitHub-Repository"
+}

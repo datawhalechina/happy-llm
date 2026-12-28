@@ -1,0 +1,31 @@
+{
+  "home": "Home", "catalog": "Chapters", "guide": "Study guide", "about": "About",
+  "search": "Search", "language": "Choose language", "menu": "Menu", "close": "Close",
+  "tag": "An open course by Datawhale",
+  "title": "Build an LLM from scratch",
+  "description": "From NLP basics to agentic RL, learn how language models work as you build, train and use your own.",
+  "start": "Start learning", "resume": "Continue reading", "pdf": "PDF (Chinese)", "pdfTitle": "Download the Chinese PDF",
+  "all": "All", "theory": "Foundations", "practice": "Hands-on", "chapter": "Chapter {n}",
+  "titles": {
+    "preface": "Preface", "setup": "Study guide and setup", "practice": "Chapter 6 lab guide", "alignment": "Preference alignment",
+    "chapter1": "NLP fundamentals", "chapter2": "Transformer architecture", "chapter3": "Pretrained language models", "chapter4": "Large language models",
+    "chapter5": "Build your first LLM", "chapter6": "Training in practice", "chapter7": "LLM applications", "chapter8": "Reinforcement learning for LLMs"
+  },
+  "summaries": [
+    "Explore how computers represent language through tokenization, text classification and word vectors.",
+    "Work through attention, then implement an encoder, a decoder and a complete Transformer.",
+    "Compare how BERT, T5 and GPT learn from text with three different architectures.",
+    "Explore scale, emergent abilities and the steps from pretraining to human preference alignment.",
+    "Implement LLaMA 2 in PyTorch, train a tokenizer and build a 215M-parameter model.",
+    "Pretrain and fine-tune models with Transformers, DeepSpeed and LoRA.",
+    "Evaluate models, build a RAG system and give an agent access to tools.",
+    "Explore GRPO, OPD, Search-R1 and ReTool to train agents that search and code."
+  ],
+  "onPage": "On this page", "previous": "Previous", "next": "Next", "copy": "Copy code", "copied": "Copied", "copyError": "Copy manually",
+  "light": "Switch to light mode", "dark": "Switch to dark mode", "larger": "Increase font size", "smaller": "Decrease font size",
+  "top": "Back to top", "enlarge": "Enlarge image", "source": "View source", "searchHint": "Search chapters, concepts and keywords…",
+  "suggestions": "Quick links", "results": "Results", "empty": "No matches. Try another keyword.", "loading": "Loading…", "failed": "Could not load this page.", "retry": "Retry",
+  "aboutText": "Happy-LLM is an open course written by the Datawhale community. Start with the basics of natural language processing, then work through the math and runnable examples that take you from your first lines of PyTorch to a complete training run.",
+  "team": "Core contributors", "models": "Download models", "contribute": "Contribute", "contributeText": "If a passage is unclear, you spot a translation error or you have an experiment to share, join the discussion on GitHub.",
+  "translation": "This is a draft translation. Diagrams, code comments and some examples retain the original Chinese.", "license": "Licensed under CC BY-NC-SA 4.0", "repo": "GitHub repository"
+}

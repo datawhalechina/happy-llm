@@ -1,0 +1,502 @@
+.reader {
+  color: var(--ink);
+  background: var(--paper);
+  min-height: 100vh;
+}
+.progress {
+  position: fixed;
+  height: 2px;
+  inset-inline: 0;
+  top: calc(var(--bar) - 1px);
+  z-index: 11;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--accent);
+  pointer-events: none;
+}
+[dir='rtl'] .progress {
+  transform-origin: right;
+}
+.reader-layout {
+  min-height: calc(100vh - var(--bar));
+  max-width: 1570px;
+  width: 94%;
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(204px, 1fr) minmax(0, 3.75fr) minmax(188px, 1fr);
+  gap: clamp(24px, 4vw, 68px);
+  position: relative;
+}
+.reader-mobile,
+.top-button {
+  display: none;
+}
+.reader aside {
+  position: sticky;
+  top: calc(var(--bar) + 30px);
+  align-self: start;
+  max-height: calc(100vh - var(--bar) - 56px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  font-size: 14px;
+  color: var(--subtle);
+  padding-bottom: 12px;
+}
+.reader aside:hover {
+  scrollbar-color: var(--line) transparent;
+}
+.reader aside a,
+.toc button {
+  display: flex;
+  align-items: baseline;
+  gap: 11px;
+  line-height: 1.55;
+  border-radius: 7px;
+  padding: 9px 10px;
+  margin-block: 2px;
+  overflow-wrap: anywhere;
+}
+.reader aside a:hover,
+.toc button:hover,
+.reader .type-tools button:enabled:hover {
+  color: var(--accent);
+  background: var(--subpaper);
+}
+.reader aside a span {
+  flex: none;
+  white-space: nowrap;
+  font: 500 12px/1.5 var(--display);
+  letter-spacing: 0.05em;
+}
+.reader aside a.current {
+  color: var(--accent);
+  background: var(--selected);
+  /* Emphasize the current item without changing line breaks in long titles. */
+  -webkit-text-stroke: 0.02em currentColor;
+}
+.reader .aside-title,
+.reader aside .aside-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--copy);
+  padding: 9px 10px;
+  font-weight: 700;
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+.reader .aside-title svg {
+  color: var(--accent);
+}
+.toc a {
+  font-size: 13px;
+}
+.reader .toc a.level-3 {
+  padding-inline-start: 23px;
+  padding-block: 6px;
+}
+.toc button {
+  align-items: center;
+  margin-top: 17px;
+  font-size: 13px;
+}
+.reader article {
+  width: 100%;
+  max-width: 858px;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 41px 0 95px;
+  overflow-wrap: anywhere;
+}
+.article-head,
+.type-tools,
+.adjacent,
+.adjacent a {
+  display: flex;
+  align-items: center;
+}
+.article-head {
+  justify-content: space-between;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+.type-tools {
+  gap: 5px;
+  font-size: 14px;
+  color: var(--subtle);
+}
+.type-tools button {
+  padding: 7px;
+  border-radius: 6px;
+}
+.reader h1 {
+  font-size: clamp(32px, 3vw, 45px);
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  margin: 12px 0 28px;
+  padding-bottom: 23px;
+  border-bottom: 1px solid var(--line);
+}
+.prose {
+  font-size: var(--text-size);
+  color: var(--copy);
+  line-height: 1.95;
+  font-weight: 450;
+  letter-spacing: 0.008em;
+}
+.prose:is(:lang(zh), :lang(ja)) {
+  font-weight: 400;
+}
+.prose:is(:lang(en), :lang(fr), :lang(de)) {
+  line-height: 1.82;
+  letter-spacing: 0.004em;
+}
+.prose :is(h1, h2, h3, h4, h5, h6),
+.prose strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.prose :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 1.9em 0.75em;
+  line-height: 1.48;
+  scroll-margin-top: 28px;
+  letter-spacing: -0.01em;
+}
+.prose h2 {
+  font-size: 1.58em;
+  border-top: 1px solid var(--line);
+  padding-top: 1.15em;
+}
+.prose h3 {
+  font-size: 1.29em;
+}
+.prose h4 {
+  font-size: 1.11em;
+}
+.prose > :first-child {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0;
+}
+.prose p {
+  margin: 1.08em 0;
+}
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 48%, transparent);
+  text-underline-offset: 0.22em;
+}
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.55em;
+}
+.prose li {
+  margin-block: 0.5em;
+  padding-inline-start: 0.28em;
+}
+.prose li::marker {
+  color: var(--accent);
+}
+.prose blockquote {
+  border-inline-start: 3px solid var(--accent);
+  background: var(--selected);
+  margin: 1.5em 0;
+  padding: 0.3em 1.3em;
+  border-radius: 5px;
+  font-size: 0.95em;
+}
+.prose img {
+  max-width: 100%;
+  height: auto;
+  background: white;
+  border-radius: 9px;
+  cursor: zoom-in;
+  padding: 0.6em;
+  box-sizing: border-box;
+}
+.prose img:focus-visible {
+  outline: 3px solid var(--accent);
+}
+.prose div[align='center'] {
+  margin: 32px 0;
+}
+.prose div[align='center'] p {
+  margin-top: 4px;
+  color: var(--subtle);
+  font-size: 0.87em;
+}
+.prose code {
+  font:
+    0.88em/1.7 'SFMono-Regular',
+    Menlo,
+    Monaco,
+    Consolas,
+    monospace;
+  font-variant-ligatures: none;
+}
+.prose :not(pre) > code {
+  background: var(--selected);
+  color: var(--accent);
+  padding: 0.15em 0.36em;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+}
+.prose .snippet {
+  background: var(--subpaper);
+  color: var(--copy);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 25px 0;
+  overflow: hidden;
+}
+.snippet > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  font: 600 12px/1.6 var(--font);
+  padding: 10px 18px;
+  text-transform: uppercase;
+  color: var(--subtle);
+  letter-spacing: 0.1em;
+}
+.snippet button {
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--copy);
+}
+.snippet button:hover {
+  color: var(--accent);
+}
+.snippet pre {
+  margin: 0;
+  max-width: 100%;
+  overflow: auto;
+  line-height: 1.6;
+  scrollbar-width: thin;
+}
+.snippet pre .hljs {
+  color: var(--ink);
+  background: none;
+  overflow: visible;
+  padding: 17px 20px;
+  font-size: 0.85em;
+}
+.prose .katex,
+.prose .katex-display,
+.prose code {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.prose .katex {
+  font-family: KaTeX_Main, 'Times New Roman', serif;
+  font-size: 1.07em;
+  letter-spacing: normal;
+}
+.prose .katex-display {
+  overflow-x: auto;
+  max-width: 100%;
+  padding: 1em 0;
+  scrollbar-width: thin;
+}
+.prose .katex-display > .katex {
+  width: max-content;
+  min-width: 100%;
+}
+.prose .table-scroll {
+  overflow-x: auto;
+  margin-block: 1.7em;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  scrollbar-width: thin;
+}
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: start;
+  font-size: 0.88em;
+  line-height: 1.75;
+  overflow-wrap: normal;
+}
+.prose tr:not(:last-child),
+.prose thead {
+  border-bottom: 1px solid var(--line);
+}
+.prose th {
+  background: var(--subpaper);
+  text-align: start;
+  color: var(--accent);
+}
+.prose td,
+.prose th {
+  padding: 11px 15px;
+  min-width: 7em;
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2em 0;
+}
+.adjacent {
+  border-top: 1px solid var(--line);
+  padding-top: 25px;
+  margin-top: 40px;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.adjacent a {
+  gap: 12px;
+  max-width: 48%;
+  font-size: 15px;
+  font-weight: 650;
+}
+.adjacent a:hover {
+  color: var(--accent);
+}
+.adjacent a:has(.forward:last-child) {
+  margin-inline-start: auto;
+  text-align: end;
+}
+.adjacent small {
+  display: block;
+  color: var(--subtle);
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.translation-note {
+  font-size: 14px;
+  color: var(--subtle);
+  margin-top: 30px;
+}
+.zoom {
+  margin: auto;
+  padding: 0;
+  max-height: 90vh;
+  max-width: 95vw;
+  cursor: zoom-out;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.zoom img {
+  /* Transparent diagrams in the book use dark labels and need a white canvas. */
+  background: white;
+  max-height: 89vh;
+  max-width: 94vw;
+  display: block;
+  padding: 12px;
+}
+.zoom button {
+  position: fixed;
+  top: 14px;
+  inset-inline-end: 14px;
+  padding: 8px;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+@media (max-width: 1120px) {
+  .reader-layout {
+    grid-template-columns: minmax(178px, 1fr) minmax(0, 3.4fr);
+  }
+  .reader .toc {
+    display: none;
+  }
+  .top-button {
+    display: flex;
+    position: fixed;
+    inset-inline-end: 18px;
+    bottom: 20px;
+    border-radius: 50%;
+    padding: 10px;
+    background: var(--subpaper);
+    color: var(--copy);
+    border: 1px solid var(--line);
+  }
+}
+@media (max-width: 940px) {
+  html:has(.reader) {
+    scroll-padding-top: calc(var(--bar) + 48px);
+  }
+  .reader-layout {
+    width: 100%;
+    display: block;
+  }
+  .reader-mobile {
+    display: flex;
+    position: sticky;
+    top: var(--bar);
+    z-index: 3;
+    padding: 0 5vw;
+    height: 48px;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--copy);
+    font-size: 14px;
+  }
+  .reader-mobile button[aria-expanded='true'] {
+    color: var(--accent);
+  }
+  .reader-mobile button[aria-expanded='true'] svg:last-child {
+    transform: rotate(180deg);
+  }
+  .reader article {
+    width: 90%;
+    padding: 28px 0 65px;
+  }
+  .reader aside {
+    display: none;
+  }
+  .reader aside.open {
+    display: block;
+    position: fixed;
+    top: calc(var(--bar) + 48px);
+    inset-inline: 0;
+    max-height: min(62vh, 580px);
+    padding: 10px 5vw;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    z-index: 2;
+    box-shadow: 0 8px 16px #0000000d;
+  }
+  .reader aside .aside-title {
+    display: none;
+  }
+  .reader h1 {
+    font-size: 30px;
+  }
+  .prose {
+    font-size: calc(var(--text-size) - 1px);
+  }
+  .prose div[align='center'] img {
+    width: 100%;
+  }
+  .prose h2 {
+    font-size: 1.37em;
+  }
+  .prose h3 {
+    font-size: 1.16em;
+  }
+  .prose .katex:not(.katex-display > .katex) {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    vertical-align: middle;
+    padding-block: 0.35em;
+  }
+  .adjacent a {
+    font-size: 14px;
+    gap: 6px;
+    max-width: 46%;
+  }
+}

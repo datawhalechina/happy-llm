@@ -1,0 +1,14 @@
+{
+  "preface": "前言.md",
+  "setup": "学习与环境准备.md",
+  "chapter1": "chapter1/第一章 NLP基础概念.md",
+  "chapter2": "chapter2/第二章 Transformer架构.md",
+  "chapter3": "chapter3/第三章 预训练语言模型.md",
+  "chapter4": "chapter4/第四章 大语言模型.md",
+  "chapter5": "chapter5/第五章 动手搭建大模型.md",
+  "chapter6": "chapter6/第六章 大模型训练流程实践.md",
+  "chapter7": "chapter7/第七章 大模型应用.md",
+  "chapter8": "chapter8/第八章 大模型强化学习.md",
+  "practice": "chapter6/readme.md",
+  "alignment": "chapter6/6.4[WIP] 偏好对齐.md"
+}
