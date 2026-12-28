@@ -1,0 +1,33 @@
+{
+  "home": "首页", "catalog": "章节目录", "guide": "学习指南", "about": "关于项目",
+  "search": "搜索教程", "language": "选择语言", "menu": "菜单", "close": "关闭",
+  "tag": "Datawhale 开源教程",
+  "title": "从零开始构建大模型",
+  "description": "从 NLP 基础到 Agentic RL，循序渐进地理解大语言模型的核心原理，亲手搭建、训练并应用你的第一个大模型。",
+  "start": "开始学习", "resume": "继续学习", "pdf": "下载 PDF", "pdfTitle": "下载中文版 PDF",
+  "all": "全部", "theory": "基础篇", "practice": "实战篇", "chapter": "第 {n} 章",
+  "latest": "最新章节", "readLatest": "先学这一章",
+  "latestTeaser": "如何训练一个会搜索、能写代码的智能体？",
+  "titles": {
+    "preface": "前言", "setup": "学习与环境准备", "practice": "第六章实践说明", "alignment": "偏好对齐",
+    "chapter1": "NLP 基础概念", "chapter2": "Transformer 架构", "chapter3": "预训练语言模型", "chapter4": "大语言模型",
+    "chapter5": "动手搭建大模型", "chapter6": "大模型训练实践", "chapter7": "大模型应用", "chapter8": "大模型强化学习"
+  },
+  "summaries": [
+    "从分词、文本分类到词向量，理解计算机如何表示和处理语言。",
+    "拆解注意力机制，动手实现编码器、解码器和完整的 Transformer。",
+    "对比 BERT、T5 与 GPT，理解三种架构如何从文本中学习。",
+    "了解模型规模、涌现能力，以及从预训练到人类偏好对齐的过程。",
+    "用 PyTorch 实现 LLaMA 2 架构，训练分词器和一个 215M 参数的模型。",
+    "用 Transformers、DeepSpeed 和 LoRA 完成预训练与微调。",
+    "评测模型，搭建 RAG 问答系统，让智能体调用外部工具。",
+    "从 GRPO、OPD 到 Search-R1 和 ReTool，训练能搜索和写代码的智能体。"
+  ],
+  "onPage": "本页目录", "previous": "上一篇", "next": "下一篇", "copy": "复制代码", "copied": "已复制", "copyError": "请手动复制",
+  "light": "切换到白天模式", "dark": "切换到黑夜模式", "larger": "增大字号", "smaller": "减小字号",
+  "top": "回到顶部", "enlarge": "放大图片", "source": "查看原文", "searchHint": "搜索章节、概念和关键词…",
+  "suggestions": "快速访问", "results": "搜索结果", "empty": "没有找到匹配内容，试试其他关键词。", "loading": "正在加载…", "failed": "加载失败，请重试。", "retry": "重试",
+  "aboutText": "Happy-LLM 是 Datawhale 社区共同编写的开源教程。我们从自然语言处理的基础问题讲起，把模型原理、公式和可以运行的代码放在一起，带你从第一行 PyTorch 代码走到完整的训练实验。",
+  "team": "核心贡献者", "models": "模型下载", "contribute": "参与贡献", "contributeText": "读到难懂的段落、发现译文有误，或想分享实验结果，欢迎到 GitHub 参与讨论。",
+  "translation": "", "license": "本教程采用 CC BY-NC-SA 4.0 协议", "repo": "项目仓库"
+}

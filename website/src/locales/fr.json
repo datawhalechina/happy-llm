@@ -1,0 +1,33 @@
+{
+  "home": "Accueil", "catalog": "Chapitres", "guide": "Guide", "about": "À propos",
+  "search": "Rechercher", "language": "Choisir la langue", "menu": "Menu", "close": "Fermer",
+  "tag": "Un cours libre de Datawhale",
+  "title": "Créez votre premier LLM de A à Z",
+  "description": "Des bases du traitement du langage à l’apprentissage par renforcement des agents, découvrez le fonctionnement d’un modèle en le créant, en l’entraînant et en l’utilisant.",
+  "start": "Commencer", "resume": "Reprendre la lecture", "pdf": "PDF en chinois", "pdfTitle": "Télécharger le PDF en chinois",
+  "all": "Tous", "theory": "Fondements", "practice": "Pratique", "chapter": "Chapitre {n}",
+  "latest": "Nouveau chapitre", "readLatest": "Commencer ici",
+  "latestTeaser": "Comment entraîner un agent à chercher sur le Web et à coder ?",
+  "titles": {
+    "preface": "Préface", "setup": "Guide et installation", "practice": "Travaux pratiques du chapitre 6", "alignment": "Alignement sur les préférences humaines",
+    "chapter1": "Bases du traitement du langage", "chapter2": "Architecture du Transformer", "chapter3": "Modèles de langage préentraînés", "chapter4": "Grands modèles de langage",
+    "chapter5": "Votre premier LLM", "chapter6": "L’entraînement en pratique", "chapter7": "Applications des LLM", "chapter8": "Apprentissage par renforcement des LLM"
+  },
+  "summaries": [
+    "Découvrez comment représenter le langage avec la tokenisation, la classification de textes et les vecteurs de mots.",
+    "Étudiez l’attention, puis programmez un encodeur, un décodeur et un Transformer complet.",
+    "Comparez les architectures de BERT, T5 et GPT et leur façon d’apprendre à partir de textes.",
+    "Explorez les effets d’échelle et les capacités émergentes, du préentraînement à l’alignement sur les préférences humaines.",
+    "Recréez LLaMA 2 avec PyTorch, puis entraînez un tokenizer et un modèle de 215 millions de paramètres.",
+    "Préentraînez et affinez des modèles avec Transformers, DeepSpeed et LoRA.",
+    "Évaluez des modèles, créez un système de questions-réponses avec le RAG et dotez un agent d’outils externes.",
+    "Explorez GRPO, OPD, Search-R1 et ReTool pour entraîner des agents à faire des recherches et à écrire du code."
+  ],
+  "onPage": "Sur cette page", "previous": "Précédent", "next": "Suivant", "copy": "Copier le code", "copied": "Copié", "copyError": "Copiez le code manuellement",
+  "light": "Passer au mode clair", "dark": "Passer au mode sombre", "larger": "Agrandir le texte", "smaller": "Réduire le texte",
+  "top": "Haut de page", "enlarge": "Agrandir l’image", "source": "Voir la source", "searchHint": "Rechercher un chapitre, un concept ou un mot-clé…",
+  "suggestions": "Accès rapide", "results": "Résultats", "empty": "Aucun résultat. Essayez un autre mot-clé.", "loading": "Chargement…", "failed": "Impossible de charger cette page.", "retry": "Réessayer",
+  "aboutText": "Happy-LLM est un cours libre rédigé par la communauté Datawhale. Découvrez les bases du traitement automatique du langage, puis passez des équations à des exemples que vous pouvez exécuter, de vos premières lignes de PyTorch à un entraînement complet.",
+  "team": "Équipe principale", "models": "Télécharger les modèles", "contribute": "Contribuer", "contributeText": "Un passage manque de clarté, vous avez repéré une erreur de traduction ou souhaitez partager une expérience ? Rejoignez la discussion sur GitHub.",
+  "translation": "Cette traduction est provisoire. Les schémas, les commentaires du code et certains exemples restent en chinois.", "license": "Sous licence CC BY-NC-SA 4.0", "repo": "Dépôt GitHub"
+}
