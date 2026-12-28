@@ -32,9 +32,8 @@ class VectorStore:
             os.makedirs(path)
         with open(f"{path}/doecment.json", 'w', encoding='utf-8') as f:
             json.dump(self.document, f, ensure_ascii=False)
-        if self.vectors:
-            with open(f"{path}/vectors.json", 'w', encoding='utf-8') as f:
-                json.dump(self.vectors, f)
+        with open(f"{path}/vectors.json", 'w', encoding='utf-8') as f:
+            json.dump(self.vectors, f)
 
     def load_vector(self, path: str = 'storage'):
         with open(f"{path}/vectors.json", 'r', encoding='utf-8') as f:
